@@ -1161,9 +1161,9 @@
     async loadFromApi() {
       if (!/^https?:$/.test(window.location.protocol)) return false;
       try {
-        const response = await fetchWithTimeout(wishApiUrl('wishes'), {
+        const response = await fetchWithTimeout(wishApiUrl('api/wishes'), {
           headers: { Accept: 'application/json' }
-        }, 2500);
+        }, 4000);
         if (!response.ok) return false;
         const contentType = response.headers.get('content-type') || '';
         if (!contentType.includes('application/json')) return false;
@@ -1354,7 +1354,7 @@
         if (this.mode === 'api') {
           let response = null;
           try {
-            response = await fetchWithTimeout(wishApiUrl('wishes'), {
+            response = await fetchWithTimeout(wishApiUrl('api/wishes'), {
               method: 'POST',
               headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
               body: JSON.stringify(payload)
@@ -1445,7 +1445,7 @@
 
       try {
         if (this.mode === 'api') {
-          const response = await fetchWithTimeout(wishApiUrl(`wishes/${encodeURIComponent(id)}/like`), {
+          const response = await fetchWithTimeout(wishApiUrl(`api/wishes/${encodeURIComponent(id)}/like`), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
             body: JSON.stringify({ delta })
