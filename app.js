@@ -1048,6 +1048,157 @@
     return WISH_API_BASE ? `${WISH_API_BASE}/${clean}` : clean;
   }
 
+  const CARD_ICON = { snow: '❄', star: '✦', moon: '☾' };
+
+  function loadCardImage(src) {
+    return new Promise((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => resolve(image);
+      image.onerror = () => reject(new Error('image load failed'));
+      image.src = src;
+    });
+  }
+
+  function wrapCardText(context, text, maxWidth) {
+    const lines = [];
+    const paragraphs = String(text || '').replace(/\r/g, '').split('\n');
+    paragraphs.forEach((paragraph) => {
+      if (!paragraph) {
+        lines.push('');
+        return;
+      }
+      let line = '';
+      Array.from(paragraph).forEach((character) => {
+        const candidate = line + character;
+        if (line && context.measureText(candidate).width > maxWidth) {
+          lines.push(line);
+          line = character;
+        } else {
+          line = candidate;
+        }
+      });
+      if (line) lines.push(line);
+    });
+    return lines;
+  }
+
+  async function createWishCardBlob({ name, message, icon }) {
+    const width = 1080;
+    const height = 1440;
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('canvas unavailable');
+    if (document.fonts && document.fonts.ready) {
+      try {
+        await document.fonts.ready;
+      } catch (err) {
+        /* fallback fonts are fine */
+      }
+    }
+
+    const background = context.createLinearGradient(0, 0, width, height);
+    background.addColorStop(0, '#0a1730');
+    background.addColorStop(1, '#050b18');
+    context.fillStyle = background;
+    context.fillRect(0, 0, width, height);
+
+    try {
+      const image = await loadCardImage('assets/img/hero-winter.webp');
+      const heroHeight = 760;
+      const scale = Math.max(width / image.naturalWidth, heroHeight / image.naturalHeight);
+      const sourceWidth = width / scale;
+      const sourceHeight = heroHeight / scale;
+      const sourceX = (image.naturalWidth - sourceWidth) / 2;
+      const sourceY = Math.max(0, (image.naturalHeight - sourceHeight) * 0.28);
+      context.drawImage(image, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, width, heroHeight);
+    } catch (err) {
+      /* keep the navy gradient if the photo is unavailable */
+    }
+
+    const fade = context.createLinearGradient(0, 0, 0, 760);
+    fade.addColorStop(0, 'rgba(6, 14, 28, 0.16)');
+    fade.addColorStop(0.55, 'rgba(6, 14, 28, 0.1)');
+    fade.addColorStop(0.8, 'rgba(6, 14, 28, 0.78)');
+    fade.addColorStop(1, 'rgba(6, 14, 28, 1)');
+    context.fillStyle = fade;
+    context.fillRect(0, 0, width, 760);
+
+    const topShade = context.createLinearGradient(0, 0, 0, 210);
+    topShade.addColorStop(0, 'rgba(4, 10, 22, 0.62)');
+    topShade.addColorStop(1, 'rgba(4, 10, 22, 0)');
+    context.fillStyle = topShade;
+    context.fillRect(0, 0, width, 210);
+
+    const lower = context.createLinearGradient(0, 760, 0, height);
+    lower.addColorStop(0, '#07101e');
+    lower.addColorStop(1, '#050b18');
+    context.fillStyle = lower;
+    context.fillRect(0, 760, width, height - 760);
+
+    context.textBaseline = 'alphabetic';
+    context.textAlign = 'left';
+    context.fillStyle = 'rgba(237, 246, 255, 0.94)';
+    context.font = '600 30px Manrope, "Noto Sans SC", sans-serif';
+    context.fillText('WINTER · 0101', 72, 96);
+    context.textAlign = 'right';
+    context.fillStyle = 'rgba(202, 225, 255, 0.72)';
+    context.font = '500 24px Manrope, sans-serif';
+    context.fillText('2027.01.01', 1008, 96);
+
+    context.textAlign = 'left';
+    const maxWidth = 936;
+    const charLength = Array.from(String(message || '')).length;
+    const sizes = charLength > 92
+      ? [46, 42, 38, 34, 30]
+      : (charLength > 56 ? [54, 48, 44, 40, 36] : [62, 56, 50, 46, 40]);
+    let lines = [];
+    let lineHeight = 80;
+    for (const size of sizes) {
+      context.font = `500 ${size}px "Noto Serif SC", serif`;
+      lines = wrapCardText(context, message, maxWidth);
+      lineHeight = Math.round(size * 1.45);
+      if (lines.length * lineHeight <= 440) break;
+    }
+    context.fillStyle = '#f2f7ff';
+    context.textBaseline = 'top';
+    const totalHeight = lines.length * lineHeight;
+    let textY = 790 + Math.max(0, (450 - totalHeight) / 2);
+    lines.forEach((line) => {
+      context.fillText(line, 72, textY);
+      textY += lineHeight;
+    });
+
+    context.strokeStyle = 'rgba(190, 222, 255, 0.18)';
+    context.lineWidth = 2;
+    context.beginPath();
+    context.moveTo(72, 1270);
+    context.lineTo(1008, 1270);
+    context.stroke();
+
+    context.textBaseline = 'middle';
+    context.fillStyle = 'rgba(217, 236, 255, 0.92)';
+    context.font = '500 40px "Noto Serif SC", serif';
+    context.fillText(CARD_ICON[icon] || CARD_ICON.snow, 76, 1310);
+    context.fillStyle = 'rgba(235, 244, 255, 0.95)';
+    context.font = '500 34px Manrope, "Noto Sans SC", sans-serif';
+    context.fillText(`— ${name}`, 120, 1310);
+
+    context.textBaseline = 'alphabetic';
+    context.textAlign = 'left';
+    context.fillStyle = 'rgba(183, 211, 243, 0.72)';
+    context.font = '600 22px Manrope, "Noto Sans SC", sans-serif';
+    context.fillText('HAPPY BIRTHDAY, WINTER', 72, 1392);
+    context.textAlign = 'right';
+    context.font = '500 19px Manrope, sans-serif';
+    context.fillText('v-nove.github.io/winter0101', 1008, 1390);
+
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+    if (!blob) throw new Error('card export failed');
+    return blob;
+  }
+
   class WishWall {
     constructor() {
       this.grid = $('#wishGrid');
@@ -1065,6 +1216,14 @@
       this.sortButtons = $$('[data-wish-sort]');
       this.moreBtn = $('#wishMore');
       this.moreText = $('#wishMoreText');
+      this.cardBtn = $('#wishCardBtn');
+      this.cardDialog = $('#wishCardDialog');
+      this.cardPreview = $('#wishCardPreview');
+      this.cardDownload = $('#wishCardDownload');
+      this.cardClose = $('#wishCardClose');
+      this.cardCloseBtn = $('#wishCardCloseBtn');
+      this.cardBlob = null;
+      this.cardObjectUrl = '';
       this.mode = 'local';
       this.sortMode = 'new';
       this.pageSize = 6;
@@ -1129,7 +1288,81 @@
           this.render();
         });
       }
+      if (this.cardBtn) {
+        this.cardBtn.addEventListener('click', () => this.openWishCard());
+      }
+      if (this.cardDownload) {
+        this.cardDownload.addEventListener('click', () => this.downloadCard());
+      }
+      if (this.cardClose) {
+        this.cardClose.addEventListener('click', () => this.closeWishCard());
+      }
+      if (this.cardCloseBtn) {
+        this.cardCloseBtn.addEventListener('click', () => this.closeWishCard());
+      }
+      if (this.cardDialog) {
+        this.cardDialog.addEventListener('click', (event) => {
+          if (event.target === this.cardDialog) this.closeWishCard();
+        });
+        this.cardDialog.addEventListener('close', () => this.releaseCardUrl());
+      }
       this.updateCount();
+    }
+
+    closeWishCard() {
+      if (this.cardDialog && this.cardDialog.open) this.cardDialog.close();
+    }
+
+    releaseCardUrl() {
+      if (this.cardObjectUrl) {
+        URL.revokeObjectURL(this.cardObjectUrl);
+        this.cardObjectUrl = '';
+      }
+    }
+
+    downloadCard() {
+      if (!this.cardBlob) return;
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(this.cardBlob);
+      link.href = url;
+      link.download = 'winter0101-wishcard.png';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    async openWishCard() {
+      const message = (this.messageInput.value || '').trim();
+      if (!message) {
+        this.showError('先写一句祝福，再生成应援卡。', this.messageInput);
+        return;
+      }
+      if (message.length > 120) {
+        this.showError('祝福最多 120 个字。', this.messageInput);
+        return;
+      }
+      const name = (this.nameInput.value || '').trim().slice(0, 18) || '一位 MY';
+      const checkedIcon = this.form.querySelector('input[name="icon"]:checked');
+      const icon = checkedIcon && ICON_SET.has(checkedIcon.value) ? checkedIcon.value : 'snow';
+      if (this.cardBtn) this.cardBtn.disabled = true;
+      try {
+        const blob = await createWishCardBlob({ name, message, icon });
+        this.cardBlob = blob;
+        this.releaseCardUrl();
+        this.cardObjectUrl = URL.createObjectURL(blob);
+        if (this.cardPreview) this.cardPreview.src = this.cardObjectUrl;
+        if (this.cardDialog && typeof this.cardDialog.showModal === 'function') {
+          if (!this.cardDialog.open) this.cardDialog.showModal();
+        } else {
+          this.downloadCard();
+        }
+      } catch (err) {
+        console.warn('[WishCard]', err);
+        this.showError('应援卡生成失败，请稍后再试。', this.messageInput);
+      } finally {
+        if (this.cardBtn) this.cardBtn.disabled = false;
+      }
     }
 
     syncSortButtons() {
