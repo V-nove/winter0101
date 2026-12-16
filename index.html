@@ -1,0 +1,945 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WINTER · 0101 — 金旼炡生日应援站</title>
+  <meta name="description" content="WINTER（金旼炡）生日应援站：照片、solo 曲试听、生日时间线、许愿墙与应援素材。">
+  <meta name="winter-api-base" content="https://winter0101.winterday0101.workers.dev">
+  <meta name="theme-color" content="#050914">
+  <meta property="og:title" content="WINTER · 0101 — 金旼炡生日应援站">
+  <meta property="og:description" content="WINTER · 0101 — 金旼炡生日应援站。">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="WINTER DAY">
+  <meta property="og:image" content="assets/og-cover.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="WINTER · 0101 生日应援站分享封面">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="WINTER · 0101 — 金旼炡生日应援站">
+  <meta name="twitter:description" content="WINTER · 0101 — 金旼炡生日应援站。">
+  <meta name="twitter:image" content="assets/og-cover.jpg">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" as="image" href="assets/img/hero-winter.webp" fetchpriority="high">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;1,6..96,400;1,6..96,500&family=Caveat:wght@500;600&family=Manrope:wght@300;400;500;600&family=Noto+Sans+KR:wght@300;400;500&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <!-- SVG icon sprite -->
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="i-snow" viewBox="0 0 24 24">
+      <path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17"/>
+      <path d="M9.8 3.2 12 5.4l2.2-2.2M9.8 20.8 12 18.6l2.2 2.2M4.9 5.9 8 7.2l.5-3.6M19.1 18.1 16 16.8l-.5 3.6M19.1 5.9 16 7.2l-.5-3.6M4.9 18.1 8 16.8l.5 3.6"/>
+    </symbol>
+    <symbol id="i-star" viewBox="0 0 24 24">
+      <path d="M12 2.5c.7 5.7 4.3 9.3 9.5 9.5-5.2.7-8.8 4.3-9.5 9.5-.7-5.2-4.3-8.8-9.5-9.5C7.7 11.3 11.3 7.7 12 2.5Z"/>
+    </symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24">
+      <path d="M20.6 14.3A8.8 8.8 0 0 1 9.7 3.4a8.8 8.8 0 1 0 10.9 10.9Z"/>
+    </symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24">
+      <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/>
+    </symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24">
+      <path d="M4 12h15M13 6l6 6-6 6"/>
+    </symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24">
+      <path d="M12 19V5M6 11l6-6 6 6"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24">
+      <path d="m6 6 12 12M18 6 6 18"/>
+    </symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24">
+      <path d="m14 6-6 6 6 6"/>
+    </symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24">
+      <path d="m10 6 6 6-6 6"/>
+    </symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24">
+      <path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/>
+    </symbol>
+    <symbol id="i-music" viewBox="0 0 24 24">
+      <path d="M9 18V5l10-2v13"/>
+      <circle cx="6" cy="18" r="3"/>
+      <circle cx="16" cy="16" r="3"/>
+    </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24">
+      <path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>
+    </symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24">
+      <rect x="3" y="5" width="18" height="16" rx="3"/>
+      <path d="M8 3v4M16 3v4M3 11h18"/>
+    </symbol>
+    <symbol id="i-cup" viewBox="0 0 24 24">
+      <path d="M5 8h12v8a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V8ZM17 10h2a2.5 2.5 0 0 1 0 5h-2M8 3c0 1-1 1.5-1 2.5S8 6.5 8 8M12 3c0 1-1 1.5-1 2.5S12 6.5 12 8"/>
+    </symbol>
+    <symbol id="i-screen" viewBox="0 0 24 24">
+      <rect x="3" y="4" width="18" height="12" rx="2"/>
+      <path d="M8 20h8M12 16v4"/>
+    </symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M3 12h18M12 3c2.7 2.6 4.1 5.7 4.1 9s-1.4 6.4-4.1 9c-2.7-2.6-4.1-5.7-4.1-9S9.3 5.6 12 3Z"/>
+    </symbol>
+    <symbol id="i-share" viewBox="0 0 24 24">
+      <circle cx="18" cy="5" r="2.5"/>
+      <circle cx="6" cy="12" r="2.5"/>
+      <circle cx="18" cy="19" r="2.5"/>
+      <path d="m8.2 10.8 7.6-4.5M8.2 13.2l7.6 4.5"/>
+    </symbol>
+    <symbol id="i-play" viewBox="0 0 24 24">
+      <path d="M8 5.5v13l11-6.5Z"/>
+    </symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24">
+      <path d="M7 5h4v14H7zM13 5h4v14h-4z"/>
+    </symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24">
+      <path d="M4 9v6h4l5 4V5L8 9H4z"/>
+      <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>
+    </symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24">
+      <path d="M4 9v6h4l5 4V5L8 9H4z"/>
+      <path d="m16.5 9.5 5 5m0-5-5 5"/>
+    </symbol>
+  </svg>
+
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+  <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+  <canvas class="snow" id="snowCanvas" aria-hidden="true"></canvas>
+
+  <header class="site-header" id="siteHeader">
+    <div class="container header__inner">
+      <a class="brand" href="#home" aria-label="WINTER 0101 首页">
+        <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-snow"></use></svg>
+        <span class="brand__text">WINTER<small>0101 · BIRTHDAY</small></span>
+      </a>
+
+      <nav class="nav" id="siteNav" aria-label="主导航">
+        <a href="#home" class="is-active">首页</a>
+        <a href="#about">关于她</a>
+        <a href="#gallery">瞬间</a>
+        <a href="#spark">音乐</a>
+        <a href="#letter">信笺</a>
+        <a href="#support">应援</a>
+        <a href="#wishes">许愿墙</a>
+        <a href="#wishes" class="nav__cta">写下祝福 <svg aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+      </nav>
+
+      <a class="header__cta" href="#wishes">许个愿 <svg aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="打开导航" aria-controls="siteNav" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="section-rail" id="sectionRail" aria-label="章节快捷导航">
+    <a href="#home" class="is-active" aria-label="序章" aria-current="location" data-rail="home"><span>序章</span></a>
+    <a href="#about" aria-label="关于她" data-rail="about"><span>关于她</span></a>
+    <a href="#gallery" aria-label="瞬间" data-rail="gallery"><span>瞬间</span></a>
+    <a href="#spark" aria-label="音乐" data-rail="spark"><span>音乐</span></a>
+    <a href="#letter" aria-label="信笺" data-rail="letter"><span>信笺</span></a>
+    <a href="#support" aria-label="应援" data-rail="support"><span>应援</span></a>
+    <a href="#wishes" aria-label="许愿墙" data-rail="wishes"><span>许愿墙</span></a>
+  </nav>
+
+  <main id="main">
+    <!-- HERO -->
+    <section class="hero" id="home">
+      <div class="hero__bg" aria-hidden="true">
+        <div class="hero__aurora"></div>
+        <div class="stars" data-stars="86"></div>
+        <svg class="hero__mountains" viewBox="0 0 1440 520" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="hmFar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c3762"/><stop offset="1" stop-color="#0b1832"/></linearGradient>
+            <linearGradient id="hmMid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#152b50"/><stop offset="1" stop-color="#081327"/></linearGradient>
+            <linearGradient id="hmNear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1830"/><stop offset="1" stop-color="#050914"/></linearGradient>
+          </defs>
+          <path d="M0 320 C120 290 200 260 300 230 C395 200 450 250 540 215 C640 176 690 120 770 170 C850 220 920 190 1000 150 C1080 110 1160 190 1240 170 C1330 148 1390 210 1440 195 L1440 520 L0 520Z" fill="url(#hmFar)" opacity=".85"/>
+          <path d="M0 390 C100 350 180 370 270 315 C360 260 430 330 520 320 C610 310 690 250 780 290 C880 335 960 300 1050 270 C1150 236 1230 320 1320 300 C1380 286 1410 320 1440 310 L1440 520 L0 520Z" fill="url(#hmMid)" opacity=".92"/>
+          <path d="M0 450 C120 420 220 440 320 410 C430 377 520 430 630 420 C740 410 820 370 930 400 C1040 430 1120 415 1220 390 C1320 365 1390 420 1440 405 L1440 520 L0 520Z" fill="url(#hmNear)"/>
+          <g fill="none" stroke="#cfe8ff" stroke-opacity=".25" stroke-width="2">
+            <path d="M300 230 C330 214 362 206 392 212"/>
+            <path d="M540 215 C575 194 604 168 636 162"/>
+            <path d="M1000 150 C1030 132 1062 124 1096 128"/>
+            <path d="M1240 170 C1274 158 1300 158 1325 166"/>
+          </g>
+        </svg>
+        <div class="hero__fade"></div>
+      </div>
+
+      <div class="container hero__inner">
+        <div class="hero__copy">
+          <p class="eyebrow reveal">0101 · A BIRTHDAY TRIBUTE</p>
+          <h1 class="hero__title reveal" aria-label="WINTER">WINTER</h1>
+          <p class="hero__cn reveal">金旼炡，<em>生日快乐。</em></p>
+          <p class="hero__lead reveal">1 月 1 日。新的一年，也是她的生日。</p>
+
+          <div class="hero__actions reveal">
+            <a class="btn btn--primary" href="#wishes">
+              <span>写下生日祝福</span>
+              <svg aria-hidden="true"><use href="#i-arrow"></use></svg>
+            </a>
+            <button class="btn btn--ghost spark-trigger" type="button" data-spark-toggle data-spark-reveal aria-pressed="false">
+              <svg aria-hidden="true"><use href="#i-play"></use></svg>
+              <span data-spark-label>播放音乐</span>
+            </button>
+          </div>
+
+          <div class="countdown glass reveal" id="countdown">
+            <div class="countdown__head">
+              <span class="countdown__kicker" id="countdownKicker">COUNTING DOWN TO</span>
+              <span class="countdown__date" id="countdownDate">2027.01.01</span>
+            </div>
+            <div class="countdown__grid" aria-hidden="true">
+              <div class="countdown__cell"><strong id="cdDays">00</strong><span>DAYS</span></div>
+              <i>:</i>
+              <div class="countdown__cell"><strong id="cdHours">00</strong><span>HOURS</span></div>
+              <i>:</i>
+              <div class="countdown__cell"><strong id="cdMinutes">00</strong><span>MINUTES</span></div>
+              <i>:</i>
+              <div class="countdown__cell"><strong id="cdSeconds">00</strong><span>SECONDS</span></div>
+            </div>
+            <p class="countdown__note" id="countdownNote">距离 WINTER 的第 26 个生日</p>
+          </div>
+        </div>
+
+        <div class="hero__visual reveal" style="--reveal-delay:.15s">
+          <div class="orbit orbit--one" aria-hidden="true"></div>
+          <div class="orbit orbit--two" aria-hidden="true"></div>
+          <div class="portrait-wrap">
+            <div class="portrait__frame" aria-hidden="true"></div>
+            <figure class="portrait">
+              <img src="assets/img/hero-winter.webp" alt="WINTER 正对镜头的 Elle Korea 美妆写真" width="900" height="1125" fetchpriority="high">
+              <figcaption class="portrait__caption"><span>KIM MINJEONG</span><span>SEOUL · 0101</span></figcaption>
+            </figure>
+            <div class="age-badge" aria-label="26 岁生日">
+              <strong id="heroAge">26</strong>
+              <span id="heroAgeSuffix">TH BIRTHDAY</span>
+            </div>
+          </div>
+          <span class="hero__vertical" aria-hidden="true">HAPPY WINTER DAY — 0101 —</span>
+        </div>
+      </div>
+
+      <a class="hero__scroll" href="#about" aria-label="向下滚动到关于她">
+        <span>SCROLL</span><i></i>
+      </a>
+    </section>
+
+    <!-- MARQUEE -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__track">
+        <div class="marquee__group">
+          <span>HAPPY WINTER DAY</span><em>✦</em><span>0101</span><em>✦</em><span>KIM MINJEONG</span><em>✦</em><span>WINTER</span><em>✦</em>
+        </div>
+        <div class="marquee__group">
+          <span>HAPPY WINTER DAY</span><em>✦</em><span>0101</span><em>✦</em><span>KIM MINJEONG</span><em>✦</em><span>WINTER</span><em>✦</em>
+        </div>
+      </div>
+    </div>
+
+    <!-- ABOUT -->
+    <section class="section about" id="about">
+      <div class="container">
+        <div class="section-head section-head--split reveal">
+          <div>
+            <p class="section-label">01 — About Her</p>
+            <h2 class="section-title">WINTER，<br>金旼炡。</h2>
+          </div>
+          <p class="section-sub">aespa 成员。2001 年 1 月 1 日出生于釜山。</p>
+        </div>
+
+        <div class="about__grid">
+          <div class="about__art reveal">
+            <div class="art-card">
+              <div class="art-card__media">
+                <img src="assets/img/about-winter.webp" alt="WINTER 在舞台后台抱着白色玩偶，蓝色背景" width="900" height="1125" loading="lazy">
+                <span class="art-card__tag">WINTER · 2025</span>
+              </div>
+              <div class="art-card__foot">
+                <span>FIG. 01 — KIM MINJEONG</span>
+                <span>01 / 01</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="about__content reveal" style="--reveal-delay:.1s">
+            <p class="about__kicker">PROFILE · 0101</p>
+            <p class="about__text">2020 年 11 月 17 日，WINTER 以 aespa 成员身份出道。</p>
+            <p class="about__text">2024 至 2026 年，她先后公开了《Spark》《BLUE》《Saddle Up》三首 solo 曲。</p>
+            <p class="about__text">这个页面整理了 WINTER 的照片、作品和几个值得记住的时间点。</p>
+
+            <div class="facts">
+              <div class="fact"><span>STAGE NAME</span><strong>WINTER</strong></div>
+              <div class="fact"><span>NAME</span><strong class="cn">金旼炡 <small>KIM MINJEONG</small></strong></div>
+              <div class="fact"><span>BIRTHDAY</span><strong>2001.01.01</strong></div>
+              <div class="fact"><span>HOMETOWN</span><strong class="cn">釜山 <small>BUSAN</small></strong></div>
+              <div class="fact"><span>GROUP</span><strong>aespa</strong></div>
+              <div class="fact"><span>DEBUT</span><strong>2020.11.17</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="journey reveal">
+          <div class="journey__head">
+            <div>
+              <p class="journey__kicker">WINTER'S JOURNEY</p>
+              <h3 class="journey__title">一些值得记住的日子</h3>
+            </div>
+            <p class="journey__sub">出生、出道、两支千万直拍和三首 solo。</p>
+          </div>
+          <div class="journey__track">
+            <article class="journey__item">
+              <span class="journey__year">2001.01.01</span>
+              <strong>新年的第一天</strong>
+              <p>金旼炡出生于釜山。</p>
+            </article>
+            <article class="journey__item">
+              <span class="journey__year">2020.11.17</span>
+              <strong>以 aespa 出道</strong>
+              <p>首支单曲《Black Mamba》发行。</p>
+            </article>
+            <article class="journey__item journey__item--milestone">
+              <span class="journey__year">2022.02.24</span>
+              <strong>首支千万直拍《Step Back》</strong>
+              <p>GOT the beat《Step Back》M2 直拍上线 25 天播放量破千万。</p>
+            </article>
+            <article class="journey__item">
+              <span class="journey__year">2023.05.08</span>
+              <strong>从《Savage》到《My World》</strong>
+              <p>《Savage》《Girls》《My World》三张迷你专辑陆续发行。</p>
+            </article>
+            <article class="journey__item">
+              <span class="journey__year">2024.10.09</span>
+              <strong>WINTER solo《Spark》</strong>
+              <p>首支 solo 曲《Spark》公开。</p>
+            </article>
+            <article class="journey__item journey__item--milestone">
+              <span class="journey__year">2025.01.07</span>
+              <strong>《初雪》Cover：第二支千万直拍</strong>
+              <p>《初雪》Cover 发布后播放量突破千万，成为她的第二支千万直拍；她也成为五代唯一拥有两支千万直拍的偶像。</p>
+            </article>
+            <article class="journey__item">
+              <span class="journey__year">2025.11.17</span>
+              <strong>WINTER solo《BLUE》</strong>
+              <p>第二支 solo 曲《BLUE》发行，收录于《SYNK : aeXIS LINE》。</p>
+            </article>
+            <article class="journey__item">
+              <span class="journey__year">2026.09.14</span>
+              <strong>WINTER solo《Saddle Up》</strong>
+              <p>第三支 solo 曲《Saddle Up》发行，收录于《SYNK : COMPLæXITY》。</p>
+            </article>
+          </div>
+        </div>
+      </div>
+      <span class="section-ghost about__ghost" aria-hidden="true">WINTER</span>
+    </section>
+
+    <!-- GALLERY -->
+    <section class="section gallery" id="gallery">
+      <div class="container">
+        <div class="section-head section-head--split reveal">
+          <div>
+            <p class="section-label">02 — Frozen Moments</p>
+            <h2 class="section-title">一些照片，<br>几帧画面。</h2>
+          </div>
+          <p class="section-sub">舞台照与视频画面。<br>点击任意一张可放大。</p>
+        </div>
+
+        <div class="gallery__masonry">
+          <!-- 01 photo: first snow -->
+          <button class="moment reveal" type="button"
+            data-title="FIRST SNOW" data-cn="初雪"
+            data-caption="《初雪》Cover 画面。"
+            data-credit="aespa 官方 YouTube ·《初雪》Cover" data-credit-url="https://www.youtube.com/watch?v=BaoS8SMl5kg">
+            <span class="moment__media">
+              <img src="assets/img/gallery-first-snow.webp" alt="WINTER 在《初雪》Cover 中，白色围巾和短发出镜" width="900" height="1125" loading="lazy">
+            </span>
+            <span class="moment__view" aria-hidden="true">VIEW <svg><use href="#i-expand"></use></svg></span>
+            <span class="moment__footer">
+              <span class="moment__meta"><span class="moment__title">FIRST SNOW</span><span class="moment__sub">初雪</span></span>
+              <span class="moment__num">01</span>
+            </span>
+          </button>
+
+          <!-- 02 photo: stage wide -->
+          <button class="moment moment--wide reveal" type="button"
+            data-title="STAGE LIGHT" data-cn="舞台上的光"
+            data-caption="舞台上的 WINTER。"
+            data-credit="snow plumflower" data-credit-url="https://commons.wikimedia.org/wiki/File:250315-16_aespa_Winter_03.jpg"
+            data-license="CC BY-SA 2.0" data-license-url="https://creativecommons.org/licenses/by-sa/2.0/" data-adapted="true">
+            <span class="moment__media">
+              <img src="assets/img/gallery-stage-wide.webp" alt="WINTER 在舞台上表演，黑色造型，回眸的瞬间" width="1200" height="900" loading="lazy">
+            </span>
+            <span class="moment__view" aria-hidden="true">VIEW <svg><use href="#i-expand"></use></svg></span>
+            <span class="moment__footer">
+              <span class="moment__meta"><span class="moment__title">STAGE LIGHT</span><span class="moment__sub">舞台上的光</span></span>
+              <span class="moment__num">02</span>
+            </span>
+          </button>
+
+          <!-- 03 photo: stage blue -->
+          <button class="moment reveal" type="button"
+            data-title="BLUE HOUR" data-cn="蓝色瞬间"
+            data-caption="蓝色灯光下的舞台镜头。"
+            data-credit="snow plumflower" data-credit-url="https://commons.wikimedia.org/wiki/File:250111_aespa_Winter_03.jpg"
+            data-license="CC BY-SA 2.0" data-license-url="https://creativecommons.org/licenses/by-sa/2.0/" data-adapted="true">
+            <span class="moment__media">
+              <img src="assets/img/gallery-stage-blue.webp" alt="WINTER 在蓝色的舞台灯光下表演" width="900" height="1125" loading="lazy">
+            </span>
+            <span class="moment__view" aria-hidden="true">VIEW <svg><use href="#i-expand"></use></svg></span>
+            <span class="moment__footer">
+              <span class="moment__meta"><span class="moment__title">BLUE HOUR</span><span class="moment__sub">蓝色瞬间</span></span>
+              <span class="moment__num">03</span>
+            </span>
+          </button>
+
+          <!-- 04 photo: birthday wish -->
+          <button class="moment reveal" type="button"
+            data-title="THE WISH" data-cn="许愿的蜡烛"
+            data-caption="WINTER 在 2026 年生日分享的照片。"
+            data-credit="WINTER Instagram（2026.01.01）" data-credit-url="https://kstyle.com/article.ksn?articleNo=2273340">
+            <span class="moment__media">
+              <img src="assets/img/gallery-the-wish.webp" alt="WINTER 头戴红色蝴蝶结，捧着插着蜡烛的草莓蛋糕" width="900" height="1125" loading="lazy">
+            </span>
+            <span class="moment__view" aria-hidden="true">VIEW <svg><use href="#i-expand"></use></svg></span>
+            <span class="moment__footer">
+              <span class="moment__meta"><span class="moment__title">THE WISH</span><span class="moment__sub">许愿的蜡烛</span></span>
+              <span class="moment__num">04</span>
+            </span>
+          </button>
+
+          <!-- 05 photo: daylight -->
+          <button class="moment reveal" type="button"
+            data-title="DAYLIGHT" data-cn="日光之下"
+            data-caption="ELLE Korea 写真。"
+            data-credit="ELLE Korea × Espoir《GLOW LIKE A ROSE》" data-credit-url="https://enews.imbc.com/News/RetrieveNewsInfo/488165">
+            <span class="moment__media">
+              <img src="assets/img/gallery-daylight.webp" alt="WINTER 在 ELLE Korea 写真中，手托着脸望向镜头" width="900" height="1125" loading="lazy">
+            </span>
+            <span class="moment__view" aria-hidden="true">VIEW <svg><use href="#i-expand"></use></svg></span>
+            <span class="moment__footer">
+              <span class="moment__meta"><span class="moment__title">DAYLIGHT</span><span class="moment__sub">日光之下</span></span>
+              <span class="moment__num">05</span>
+            </span>
+          </button>
+
+          <!-- 06 photo: still -->
+          <button class="moment reveal" type="button"
+            data-title="STILL" data-cn="另一帧"
+            data-caption="《初雪》Cover 的另一帧。"
+            data-credit="aespa 官方 YouTube ·《初雪》Cover" data-credit-url="https://www.youtube.com/watch?v=BaoS8SMl5kg">
+            <span class="moment__media">
+              <img src="assets/img/gallery-letter.webp" alt="WINTER 在《初雪》Cover 中闭眼演唱" width="900" height="1125" loading="lazy">
+            </span>
+            <span class="moment__view" aria-hidden="true">VIEW <svg><use href="#i-expand"></use></svg></span>
+            <span class="moment__footer">
+              <span class="moment__meta"><span class="moment__title">STILL</span><span class="moment__sub">另一帧</span></span>
+              <span class="moment__num">06</span>
+            </span>
+          </button>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- SPARK -->
+    <section class="spark-band" id="spark" aria-labelledby="sparkTitle">
+      <div class="container">
+        <div class="spark-card reveal">
+          <div class="spark-card__copy">
+            <p class="spark-card__eyebrow">WINTER · SOLO COLLECTION</p>
+            <h2 class="spark-card__title" id="sparkTitle">三首 solo，<br>都在这里。</h2>
+            <p class="spark-card__desc">《Spark》《BLUE》《Saddle Up》的完整版都可以播放。</p>
+            <div class="spark-card__actions">
+              <button class="btn btn--primary spark-trigger" type="button" data-spark-toggle aria-pressed="false">
+                <svg aria-hidden="true"><use href="#i-play"></use></svg>
+                <span data-spark-label>播放音乐</span>
+              </button>
+              <a class="spark-card__link" id="soloFullLink" href="https://music.apple.com/us/album/spark-winter-solo/1772223474?i=1772223480" target="_blank" rel="noopener">在 Apple Music 打开 <svg aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+            </div>
+            <p class="spark-card__credit">Full audio · SM Entertainment / aespa</p>
+          </div>
+          <div class="spark-card__player">
+            <div class="spark-player" id="sparkPlayer">
+              <img id="sparkCover" src="assets/img/spark-cover.webp" alt="WINTER solo 播放器封面：Spark" width="1280" height="720" loading="lazy">
+              <div class="spark-player__shade" aria-hidden="true"></div>
+              <button class="spark-player__play" type="button" data-spark-toggle aria-pressed="false" aria-label="播放 WINTER 的 Spark">
+                <svg aria-hidden="true"><use href="#i-play"></use></svg>
+              </button>
+              <audio id="sparkAudio" src="assets/audio/solo-spark.mp3" preload="metadata"></audio>
+            </div>
+            <div class="solo-controls">
+              <div class="solo-progress-row">
+                <span class="solo-time" id="soloCurrentTime">0:00</span>
+                <input class="solo-range" id="soloProgress" type="range" min="0" max="100" step="0.1" value="0" aria-label="播放进度">
+                <span class="solo-time" id="soloDuration">0:00</span>
+              </div>
+              <div class="solo-volume-row">
+                <button class="solo-mute" id="soloMute" type="button" aria-pressed="false" aria-label="静音">
+                  <svg aria-hidden="true"><use href="#i-volume"></use></svg>
+                </button>
+                <input class="solo-range solo-range--volume" id="soloVolume" type="range" min="0" max="100" step="1" value="80" aria-label="音量">
+                <span class="solo-volume-label" id="soloVolumeLabel">80%</span>
+              </div>
+            </div>
+            <div class="solo-picker" role="group" aria-label="选择 WINTER 的 solo 曲目">
+              <p class="solo-picker__label">选一首</p>
+              <div class="solo-picker__list">
+                <button class="solo-pill is-active" type="button" data-solo-track="0" aria-pressed="true" aria-label="SOLO 01 · Spark（2024）">
+                  <span class="solo-pill__year">SOLO 01</span>
+                  <span class="solo-pill__name">Spark</span>
+                </button>
+                <button class="solo-pill" type="button" data-solo-track="1" aria-pressed="false" aria-label="SOLO 02 · BLUE（2025）">
+                  <span class="solo-pill__year">SOLO 02</span>
+                  <span class="solo-pill__name">BLUE</span>
+                </button>
+                <button class="solo-pill" type="button" data-solo-track="2" aria-pressed="false" aria-label="SOLO 03 · Saddle Up（2026）">
+                  <span class="solo-pill__year">SOLO 03</span>
+                  <span class="solo-pill__name">Saddle Up</span>
+                </button>
+              </div>
+            </div>
+            <p class="spark-player__hint">完整版音源。可拖动进度、调节音量或切换曲目。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LETTER -->
+    <section class="letter" id="letter">
+      <div class="container letter__grid">
+        <div class="letter__intro reveal">
+          <p class="section-label">03 — A Letter</p>
+          <h2 class="section-title">写给 WINTER 的<br>一封信。</h2>
+          <p class="letter__lead">一封短信，放在这里。</p>
+          <div class="letter__route" aria-hidden="true">
+            <div class="letter__stamp"><span>TO</span><strong>WINTER</strong></div>
+            <div class="letter__postmark"><span>0101</span><small>SEOUL</small></div>
+            <div class="letter__stamp"><span>FROM</span><strong>MY</strong></div>
+          </div>
+        </div>
+
+        <article class="letter-card reveal" style="--reveal-delay:.12s">
+          <div class="letter-card__top">
+            <span>SEOUL · 01 JAN</span>
+            <span data-letter-year>2027</span>
+          </div>
+          <p class="letter-card__salute">To. Winter,</p>
+          <div class="letter-card__body">
+            <p>又到了 1 月 1 日。</p>
+            <p>谢谢你带来的音乐和舞台。过去一年里，你的歌陪伴了很多人，也让很多普通的日子变得值得记住。</p>
+            <p>新的一岁，希望你健康、开心，工作顺利，也有足够的时间休息。</p>
+            <p>会继续期待你的新作品，也会继续在舞台下为你应援。</p>
+          </div>
+          <p class="letter-card__end">生日快乐，WINTER。</p>
+          <div class="letter-card__sign">
+            <span>— MY</span>
+            <span class="letter-card__date">2027.01.01</span>
+          </div>
+          <div class="letter-card__seal" aria-hidden="true"><span>W</span></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SUPPORT / MAKE A WISH -->
+    <section class="section support" id="support">
+      <div class="support__bg" aria-hidden="true">
+        <div class="stars" data-stars="52"></div>
+        <div class="support__glow support__glow--one"></div>
+        <div class="support__glow support__glow--two"></div>
+      </div>
+      <div class="container">
+        <div class="section-head section-head--split reveal">
+          <div>
+            <p class="section-label">04 — Make a Wish</p>
+            <h2 class="section-title">许个愿，<br>也说句生日快乐。</h2>
+          </div>
+          <p class="section-sub">三根蜡烛，一个愿望。<br>下面还有可以下载的应援素材。</p>
+        </div>
+
+        <div class="cake-panel glass reveal" id="cakePanel">
+          <div class="cake-scene" id="cakeScene">
+            <span class="cake-spark cake-spark--1" aria-hidden="true">✦</span>
+            <span class="cake-spark cake-spark--2" aria-hidden="true">✦</span>
+            <span class="cake-spark cake-spark--3" aria-hidden="true">✦</span>
+            <div class="cake cake--photo">
+              <div class="cake__photo" aria-hidden="true">
+                <img src="assets/img/cake-wish.webp" alt="" width="700" height="700">
+              </div>
+              <div class="cake__candles" role="group" aria-label="生日蜡烛">
+                <button class="candle is-lit" type="button" data-candle data-name="左边" aria-label="吹灭左边蜡烛" aria-pressed="true" style="--x: 20.7%; --y: 35.7%;">
+                  <span class="candle__wick" aria-hidden="true"></span>
+                  <span class="candle__flame" aria-hidden="true"></span>
+                  <span class="candle__smoke" aria-hidden="true"></span>
+                </button>
+                <button class="candle is-lit" type="button" data-candle data-name="中间" aria-label="吹灭中间蜡烛" aria-pressed="true" style="--x: 54.3%; --y: 35.0%;">
+                  <span class="candle__wick" aria-hidden="true"></span>
+                  <span class="candle__flame" aria-hidden="true"></span>
+                  <span class="candle__smoke" aria-hidden="true"></span>
+                </button>
+                <button class="candle is-lit" type="button" data-candle data-name="右边" aria-label="吹灭右边蜡烛" aria-pressed="true" style="--x: 75.7%; --y: 27.1%;">
+                  <span class="candle__wick" aria-hidden="true"></span>
+                  <span class="candle__flame" aria-hidden="true"></span>
+                  <span class="candle__smoke" aria-hidden="true"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="cake-copy">
+            <p class="cake-copy__eyebrow">MAKE A WISH · 0101</p>
+            <h3 class="cake-copy__title">许一个愿。</h3>
+            <p class="cake-copy__text">点击三根蜡烛，把它们逐一点灭。</p>
+            <div class="cake-result" id="cakeResult" role="status" aria-live="polite">
+              <strong>生日快乐。</strong>
+              <span>HAPPY BIRTHDAY, WINTER.</span>
+            </div>
+            <button class="btn btn--ghost cake-reset" id="cakeReset" type="button">重新点亮蜡烛</button>
+          </div>
+        </div>
+
+        <div class="support-block">
+          <div class="support-block__head reveal">
+            <div>
+              <p class="support-block__kicker">FREEBIES</p>
+              <h3 class="support-block__title">应援素材</h3>
+            </div>
+            <a class="btn btn--ghost btn--sm" href="assets/freebies/winter-0101-support-kit.zip" download>
+              <svg aria-hidden="true"><use href="#i-download"></use></svg>
+              <span>打包下载</span>
+            </a>
+          </div>
+
+          <div class="freebies-grid">
+            <article class="freebie reveal">
+              <div class="freebie__preview">
+                <img src="assets/freebies/wallpaper-winter-night-preview.jpg" alt="WINTER NIGHT 手机壁纸预览" width="540" height="960" loading="lazy">
+              </div>
+              <div class="freebie__body">
+                <div>
+                  <span class="freebie__kicker">WALLPAPER · 01</span>
+                  <h4 class="freebie__title">WINTER NIGHT</h4>
+                  <p class="freebie__meta">手机壁纸 · 1080 × 1920</p>
+                </div>
+                <div class="freebie__foot">
+                  <span class="freebie__note">Photo: Elle Korea × Espoir</span>
+                  <a class="freebie__download" href="assets/freebies/wallpaper-winter-night.png" download aria-label="下载 WINTER NIGHT 手机壁纸">
+                    <svg aria-hidden="true"><use href="#i-download"></use></svg>
+                  </a>
+                </div>
+              </div>
+            </article>
+
+            <article class="freebie reveal" style="--reveal-delay:.06s">
+              <div class="freebie__preview">
+                <img src="assets/freebies/wallpaper-first-snow-preview.jpg" alt="FIRST SNOW 手机壁纸预览，01.01 与雪夜山景" width="540" height="960" loading="lazy">
+              </div>
+              <div class="freebie__body">
+                <div>
+                  <span class="freebie__kicker">WALLPAPER · 02</span>
+                  <h4 class="freebie__title">FIRST SNOW</h4>
+                  <p class="freebie__meta">手机壁纸 · 1080 × 1920</p>
+                </div>
+                <div class="freebie__foot">
+                  <span class="freebie__note">原创排版 / Original design</span>
+                  <a class="freebie__download" href="assets/freebies/wallpaper-first-snow.png" download aria-label="下载 FIRST SNOW 手机壁纸">
+                    <svg aria-hidden="true"><use href="#i-download"></use></svg>
+                  </a>
+                </div>
+              </div>
+            </article>
+
+            <article class="freebie reveal" style="--reveal-delay:.12s">
+              <div class="freebie__preview freebie__preview--photo">
+                <img src="assets/freebies/photocard-preview.jpg" alt="WINTER 0101 小卡正面预览" width="450" height="675" loading="lazy">
+              </div>
+              <div class="freebie__body">
+                <div>
+                  <span class="freebie__kicker">PHOTOCARD · 03</span>
+                  <h4 class="freebie__title">0101 PHOTOCARD</h4>
+                  <p class="freebie__meta">小卡套装 · 600 × 900 · 正反 2 张</p>
+                </div>
+                <div class="freebie__foot">
+                  <span class="freebie__note">Photo: snow plumflower / CC BY-SA 2.0</span>
+                  <a class="freebie__download" href="assets/freebies/photocard-set.zip" download aria-label="下载 WINTER 0101 小卡正反面">
+                    <svg aria-hidden="true"><use href="#i-download"></use></svg>
+                  </a>
+                </div>
+              </div>
+            </article>
+
+            <article class="freebie reveal" style="--reveal-delay:.18s">
+              <div class="freebie__preview freebie__preview--calendar">
+                <i aria-hidden="true">✦</i>
+                <strong>01.01</strong>
+                <span>JANUARY</span>
+                <span>EVERY YEAR</span>
+              </div>
+              <div class="freebie__body">
+                <div>
+                  <span class="freebie__kicker">CALENDAR · 04</span>
+                  <h4 class="freebie__title">SAVE THE DATE</h4>
+                  <p class="freebie__meta">生日提醒 · ics 文件</p>
+                </div>
+                <div class="freebie__foot">
+                  <span class="freebie__note">导入 Apple / Google 日历</span>
+                  <a class="freebie__download" href="assets/freebies/winter-0101.ics" download aria-label="下载 WINTER 0101 生日日历提醒">
+                    <svg aria-hidden="true"><use href="#i-calendar"></use></svg>
+                  </a>
+                </div>
+              </div>
+            </article>
+          </div>
+          <p class="support-fineprint">素材可自用、打印与分享；照片改编遵循原 CC 协议，详见页脚「影像致谢」。</p>
+        </div>
+
+        <div class="support-block">
+          <div class="support-block__head reveal">
+            <div>
+              <p class="support-block__kicker">SUPPORT IDEAS</p>
+              <h3 class="support-block__title">几种应援方式</h3>
+            </div>
+          </div>
+
+          <div class="ideas-grid">
+            <article class="idea reveal">
+              <div class="idea__top">
+                <span class="idea__icon" aria-hidden="true"><svg><use href="#i-cup"></use></svg></span>
+                <span class="idea__num">01</span>
+              </div>
+              <h4 class="idea__title">生日咖啡厅</h4>
+              <p class="idea__en">CUPSLEEVE &amp; CAFE</p>
+              <p class="idea__text">和同城的朋友安排一次线下小聚：杯套、留言本或小型布置。提前确认场地档期、领取规则与食品要求。</p>
+            </article>
+
+            <article class="idea reveal" style="--reveal-delay:.06s">
+              <div class="idea__top">
+                <span class="idea__icon" aria-hidden="true"><svg><use href="#i-screen"></use></svg></span>
+                <span class="idea__num">02</span>
+              </div>
+              <h4 class="idea__title">城市灯光</h4>
+              <p class="idea__en">SCREEN &amp; LED</p>
+              <p class="idea__text">地铁灯箱、商圈大屏、咖啡店橱窗等。需要提前确认投放档期、素材尺寸与审核要求。</p>
+            </article>
+
+            <article class="idea reveal" style="--reveal-delay:.12s">
+              <div class="idea__top">
+                <span class="idea__icon" aria-hidden="true"><svg><use href="#i-heart"></use></svg></span>
+                <span class="idea__num">03</span>
+              </div>
+              <h4 class="idea__title">捐赠</h4>
+              <p class="idea__en">DONATION</p>
+              <p class="idea__text">以 WINTER 的名字做一次小额捐赠，比如冬日物资、流浪动物或儿童阅读。公开说明去向，保留捐赠凭证。</p>
+            </article>
+
+            <article class="idea reveal" style="--reveal-delay:.18s">
+              <div class="idea__top">
+                <span class="idea__icon" aria-hidden="true"><svg><use href="#i-globe"></use></svg></span>
+                <span class="idea__num">04</span>
+              </div>
+              <h4 class="idea__title">线上分享</h4>
+              <p class="idea__en">HASHTAG &amp; SHARE</p>
+              <p class="idea__text">在微博、小红书、X 等平台使用 #HappyWinterDay #WINTER0101，分享壁纸和小卡。发布前确认话题与平台规则。</p>
+            </article>
+          </div>
+
+          <div class="support-roadmap reveal">
+            <div class="support-roadmap__item">
+              <span>D-45</span>
+              <strong>定形式 · 定预算</strong>
+              <p>先选 1–2 种应援方式，确认规模与分工。</p>
+            </div>
+            <div class="support-roadmap__item">
+              <span>D-30</span>
+              <strong>定场地 · 备素材</strong>
+              <p>联系咖啡厅或广告位，确认尺寸、审核与档期。</p>
+            </div>
+            <div class="support-roadmap__item">
+              <span>D-14</span>
+              <strong>开预热 · 说规则</strong>
+              <p>公布领取方式与打卡点，准备应援物和备用方案。</p>
+            </div>
+            <div class="support-roadmap__item">
+              <span>D-DAY</span>
+              <strong>现场应援</strong>
+              <p>现场打卡、返图与致谢。</p>
+            </div>
+          </div>
+
+          <p class="support-note">以上是应援形式与时间表建议，并非本站组织的具体线下活动。参与任何线下项目之前，请先核实主办方、场地与收款信息。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- WISHES -->
+    <section class="section wishes" id="wishes">
+      <div class="wishes__bg" aria-hidden="true">
+        <div class="stars" data-stars="62"></div>
+        <div class="wishes__glow"></div>
+      </div>
+      <div class="container">
+        <div class="section-head section-head--split reveal">
+          <div>
+            <p class="section-label">05 — Wishes</p>
+            <h2 class="section-title">写一句<br>生日祝福。</h2>
+          </div>
+          <p class="section-sub">写给 WINTER 的留言。<br>发布后会显示在下方。</p>
+        </div>
+
+        <div class="wishes__grid">
+          <form class="wish-form glass reveal" id="wishForm" novalidate>
+            <div class="wish-form__head">
+              <span class="wish-form__kicker">LEAVE A WISH</span>
+              <span class="wish-form__mode" id="wishMode"><i></i><span id="wishModeText">本机模式</span></span>
+            </div>
+            <h3 class="wish-form__title">留下你的祝福。</h3>
+
+            <div class="field">
+              <label class="field__label" for="wishName">你的名字 <small>选填</small></label>
+              <input id="wishName" name="name" type="text" maxlength="18" placeholder="一位 MY" autocomplete="nickname">
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="wishMessage">生日祝福 <small><span id="wishCount">0</span>/120</small></label>
+              <textarea id="wishMessage" name="message" rows="4" maxlength="120" placeholder="写一句生日祝福。" required></textarea>
+            </div>
+
+            <fieldset class="icon-picker">
+              <legend>选一个标记</legend>
+              <label><input type="radio" name="icon" value="snow" checked><span><svg aria-hidden="true"><use href="#i-snow"></use></svg>雪</span></label>
+              <label><input type="radio" name="icon" value="star"><span><svg aria-hidden="true"><use href="#i-star"></use></svg>星</span></label>
+              <label><input type="radio" name="icon" value="moon"><span><svg aria-hidden="true"><use href="#i-moon"></use></svg>月</span></label>
+            </fieldset>
+
+            <input class="hp-field" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+            <p class="wish-form__error" id="wishError" role="alert"></p>
+
+            <button class="btn btn--primary wish-form__submit" id="wishSubmit" type="submit">
+              <span id="wishSubmitLabel">发布祝福</span>
+              <svg aria-hidden="true"><use href="#i-arrow"></use></svg>
+            </button>
+            <p class="wish-form__note" id="wishNote">祝福会保存在本站，最多 120 字。</p>
+          </form>
+
+          <div class="wish-wall reveal" style="--reveal-delay:.1s">
+            <div class="wish-wall__head">
+              <h3 class="wish-wall__title">WISH WALL</h3>
+              <div class="wish-wall__tools">
+                <div class="wish-sort" role="group" aria-label="祝福排序">
+                  <button class="wish-sort__btn is-active" type="button" data-wish-sort="new" aria-pressed="true">最新</button>
+                  <button class="wish-sort__btn" type="button" data-wish-sort="hot" aria-pressed="false">最多赞</button>
+                </div>
+                <span class="wish-wall__count" id="wishCountTotal" aria-live="polite">正在加载…</span>
+              </div>
+            </div>
+            <div class="wish-wall__grid" id="wishGrid"></div>
+            <button class="btn btn--ghost wish-more" id="wishMore" type="button" hidden>加载更多 <span id="wishMoreText"></span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer__top">
+        <div class="footer__brand">
+          <a class="brand" href="#home" aria-label="回到首页">
+            <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-snow"></use></svg>
+            <span class="brand__text">WINTER<small>0101 · BIRTHDAY</small></span>
+          </a>
+          <p>为金旼炡（WINTER）制作的非官方生日应援站。</p>
+        </div>
+        <div class="footer__col">
+          <h4>EXPLORE</h4>
+          <a href="#about">关于她</a>
+          <a href="#gallery">瞬间</a>
+          <a href="#spark">音乐</a>
+            <a href="#letter">信笺</a>
+          <a href="#support">应援</a>
+          <a href="#wishes">许愿墙</a>
+        </div>
+        <div class="footer__col">
+          <h4>LITTLE THINGS</h4>
+          <button type="button" data-spark-toggle aria-pressed="false"><span data-spark-label>播放音乐</span></button>
+          <button type="button" id="openCredits">影像致谢</button>
+        </div>
+      </div>
+
+      <details class="credits">
+        <summary>影像致谢 / PHOTO CREDITS <span aria-hidden="true">+</span></summary>
+        <ul>
+          <li>首屏 / 画廊 DAYLIGHT / WINTER NIGHT 壁纸 / 分享封面：Elle Korea × Espoir《GLOW LIKE A ROSE》（2025.12），图片版权归 Elle Korea / Espoir 所有，仅作非商业粉丝应援展示。报道来源：<a href="https://enews.imbc.com/News/RetrieveNewsInfo/488165" target="_blank" rel="noopener">iMBC</a></li>
+          <li>Spark 播放器封面：aespa 官方 fancam《Spark (WINTER Solo)》（<a href="https://www.youtube.com/watch?v=T7AdZyTYHOI" target="_blank" rel="noopener">YouTube</a>）；BLUE：im_chirey 澳门场内场直拍（2026.03.08，<a href="https://www.youtube.com/watch?v=TM7XlFyUosk" target="_blank" rel="noopener">YouTube</a>）；Saddle Up：WINTER Instagram 后台照（<a href="https://www.pepperitmag.com/article/winter-aespa-backstage-photo-synk-complexity-seoul" target="_blank" rel="noopener">PEPPERIT</a>）。版权归原作者所有，仅作非商业粉丝应援展示。</li>
+          <li>画廊《初雪》/《STILL》：aespa 官方《初雪》Cover by WINTER 视频画面（<a href="https://www.youtube.com/watch?v=BaoS8SMl5kg" target="_blank" rel="noopener">YouTube</a>）；《许愿的蜡烛》：WINTER Instagram 生日照（<a href="https://kstyle.com/article.ksn?articleNo=2273340" target="_blank" rel="noopener">Kstyle 报道</a>）。版权归原作者所有，仅作非商业粉丝应援展示。</li>
+          <li>互动蜡烛蛋糕：Pexels 图片 40341187，摄影 Laura Beauty Designer Brasil（<a href="https://www.pexels.com/photo/elegant-white-birthday-cake-with-candles-lit-40341187/" target="_blank" rel="noopener">Pexels</a>）；已裁切并调色，仅作非商业粉丝应援展示。</li>
+          <li>《250315-16 aespa Winter 01》 摄影：snow plumflower · <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener">CC BY-SA 2.0</a> · <a href="https://commons.wikimedia.org/wiki/File:250315-16_aespa_Winter_01.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li>
+          <li>《250315-16 aespa Winter 03》 摄影：snow plumflower · <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener">CC BY-SA 2.0</a> · <a href="https://commons.wikimedia.org/wiki/File:250315-16_aespa_Winter_03.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li>
+          <li>《250111 aespa Winter 03》 摄影：snow plumflower · <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener">CC BY-SA 2.0</a> · <a href="https://commons.wikimedia.org/wiki/File:250111_aespa_Winter_03.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li>
+        </ul>
+        <p>除首屏、画廊 DAYLIGHT 与 WINTER NIGHT 壁纸使用的 Elle Korea 写真外，其余舞台照来自 Wikimedia Commons，经裁切、缩放与调色，转载或再利用时请遵循对应 CC 协议并保留署名；经改编的版本按原协议提供。三首 solo 播放器封面分别来自 aespa 官方 fancam、澳门场内场直拍与 WINTER 的 Instagram 后台照，版权归原作者所有，仅作非商业粉丝应援展示。站内页面设计、雪花动效与音乐播放器界面为本项目原创；三首 solo 点唱机使用 SM Entertainment / aespa 官方完整版音源，并提供 Apple Music 链接。</p>
+      </details>
+
+      <div class="footer__bottom">
+        <span>© <span id="footerYear">2027</span> WINTER DAY · Fan-made</span>
+        <span>非官方应援站 · Not affiliated with SM Entertainment or aespa</span>
+        <div class="footer__actions">
+          <button class="footer__share" id="shareSite" type="button"><svg aria-hidden="true"><use href="#i-share"></use></svg><span>分享本站</span></button>
+          <a href="#home" class="footer__top-link">回到顶部 <svg aria-hidden="true"><use href="#i-arrow-up"></use></svg></a>
+        </div>
+      </div>
+      <div class="footer__ghost" aria-hidden="true">WINTER</div>
+    </div>
+  </footer>
+
+  <!-- Music dock -->
+  <button class="music-dock" id="sparkDock" type="button" data-spark-toggle aria-pressed="false" aria-label="播放或暂停 WINTER 的 solo 曲">
+    <span class="music-dock__disc" aria-hidden="true"></span>
+    <span class="music-dock__text">
+      <span class="music-dock__title" id="sparkDockTitle">SPARK · WINTER SOLO</span>
+      <span class="music-dock__state" id="sparkState">点击播放</span>
+    </span>
+  </button>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-label="作品预览">
+    <div class="lightbox__backdrop" data-lightbox-close></div>
+    <button class="lightbox__close" type="button" data-lightbox-close aria-label="关闭预览">
+      <svg aria-hidden="true"><use href="#i-close"></use></svg>
+    </button>
+    <button class="lightbox__nav lightbox__nav--prev" id="lightboxPrev" type="button" aria-label="上一张">
+      <svg aria-hidden="true"><use href="#i-chevron-left"></use></svg>
+    </button>
+    <button class="lightbox__nav lightbox__nav--next" id="lightboxNext" type="button" aria-label="下一张">
+      <svg aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+    </button>
+    <div class="lightbox__dialog">
+      <div class="lightbox__art" id="lightboxArt"></div>
+      <div class="lightbox__meta">
+        <span class="lightbox__index" id="lightboxIndex">01 / 06</span>
+        <h3 class="lightbox__title" id="lightboxTitle">FIRST SNOW</h3>
+        <p class="lightbox__cn" id="lightboxCn">初雪</p>
+        <p class="lightbox__caption" id="lightboxCaption"></p>
+        <p class="lightbox__credit" id="lightboxCredit"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript-note">启用 JavaScript 后可以看到雪花、倒计时、WINTER solo 点唱机和许愿墙的完整效果。</div>
+  </noscript>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
