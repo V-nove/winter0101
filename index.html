@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;1,6..96,400;1,6..96,500&family=Caveat:wght@500;600&family=Manrope:wght@300;400;500;600&family=Noto+Sans+KR:wght@300;400;500&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20261217">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -827,6 +827,10 @@
               <span id="wishSubmitLabel">发布祝福</span>
               <svg aria-hidden="true"><use href="#i-arrow"></use></svg>
             </button>
+            <button class="btn btn--ghost wish-form__card" id="wishCardBtn" type="button">
+              <svg aria-hidden="true"><use href="#i-star"></use></svg>
+              <span>生成我的应援卡</span>
+            </button>
             <p class="wish-form__note" id="wishNote">祝福会保存在本站，最多 120 字。</p>
           </form>
 
@@ -934,12 +938,24 @@
     </div>
   </div>
 
+  <dialog class="card-dialog" id="wishCardDialog" aria-labelledby="wishCardTitle">
+    <div class="card-dialog__head">
+      <h3 id="wishCardTitle">我的 0101 应援卡</h3>
+      <button class="card-dialog__close" id="wishCardClose" type="button" aria-label="关闭">×</button>
+    </div>
+    <img class="card-dialog__preview" id="wishCardPreview" alt="我的 WINTER 0101 应援卡预览" width="1080" height="1440">
+    <div class="card-dialog__actions">
+      <button class="btn btn--primary" id="wishCardDownload" type="button">保存图片</button>
+      <button class="btn btn--ghost" id="wishCardCloseBtn" type="button">关闭</button>
+    </div>
+  </dialog>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <noscript>
     <div class="noscript-note">启用 JavaScript 后可以看到雪花、倒计时、WINTER solo 点唱机和许愿墙的完整效果。</div>
   </noscript>
 
-  <script src="app.js?v=20261216" defer></script>
+  <script src="app.js?v=20261217" defer></script>
 </body>
 </html>
