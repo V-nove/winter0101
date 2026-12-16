@@ -2853,12 +2853,76 @@ main, .site-footer { position: relative; z-index: 3; }
 }
 .wish-form__submit { width: 100%; }
 .wish-form__submit.is-busy { opacity: .66; pointer-events: none; }
+.wish-form__card {
+  width: 100%;
+  margin-top: .55rem;
+  justify-content: center;
+  gap: .45rem;
+}
+.wish-form__card svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; }
 .wish-form__note {
   margin: .85rem 0 0;
   color: var(--muted-2);
   font-size: .63rem;
   line-height: 1.75;
 }
+.card-dialog {
+  width: min(92vw, 430px);
+  max-width: calc(100vw - 2rem);
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  overflow: hidden;
+  color: var(--ice);
+  border: 1px solid rgba(190, 223, 255, .22);
+  border-radius: 1.25rem;
+  background: #07101e;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, .65);
+}
+.card-dialog::backdrop {
+  background: rgba(3, 8, 18, .78);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.card-dialog__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.1rem .8rem;
+}
+.card-dialog__head h3 {
+  margin: 0;
+  color: var(--white);
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  font-weight: 500;
+  letter-spacing: .04em;
+}
+.card-dialog__close {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .04);
+  color: var(--ice);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+.card-dialog__close:hover { background: rgba(255, 255, 255, .1); }
+.card-dialog__preview {
+  display: block;
+  width: 100%;
+  max-height: calc(100dvh - 220px);
+  object-fit: contain;
+  background: #07101e;
+}
+.card-dialog__actions {
+  display: flex;
+  gap: .6rem;
+  padding: .9rem 1rem 1rem;
+}
+.card-dialog__actions .btn { flex: 1; justify-content: center; }
 .wish-wall { min-width: 0; }
 .wish-wall__head {
   display: flex;
