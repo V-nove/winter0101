@@ -1457,6 +1457,11 @@
         this.moreBtn.hidden = remaining === 0;
         if (this.moreText) this.moreText.textContent = remaining ? `· 还有 ${remaining} 条` : '';
       }
+      try {
+        window.dispatchEvent(new CustomEvent('wishwall:update', {
+          detail: { wishes: this.wishes.map((wish) => ({ ...wish })) }
+        }));
+      } catch (err) { /* the wish sky is optional */ }
     }
 
     createCard(wish) {

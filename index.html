@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>WINTER · 0101 — 金旼炡生日应援站</title>
   <meta name="description" content="WINTER（金旼炡）生日应援站：照片、solo 曲试听、生日时间线、许愿墙与应援素材。">
-  <meta name="winter-api-base" content="https://winter0101.winterday0101.workers.dev">
+  <meta name="winter-api-base" content="">
   <meta name="theme-color" content="#050914">
   <meta property="og:title" content="WINTER · 0101 — 金旼炡生日应援站">
   <meta property="og:description" content="WINTER · 0101 — 金旼炡生日应援站。">
@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;1,6..96,400;1,6..96,500&family=Caveat:wght@500;600&family=Manrope:wght@300;400;500;600&family=Noto+Sans+KR:wght@300;400;500&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261217">
+  <link rel="stylesheet" href="styles.css?v=20261217g">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -107,6 +107,10 @@
       <path d="M4 9v6h4l5 4V5L8 9H4z"/>
       <path d="m16.5 9.5 5 5m0-5-5 5"/>
     </symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24">
+      <path d="M4 8h3l1.5-2h7L17 8h3v10H4z"/>
+      <circle cx="12" cy="13" r="3.2"/>
+    </symbol>
   </svg>
 
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
@@ -124,7 +128,10 @@
         <a href="#home" class="is-active">首页</a>
         <a href="#about">关于她</a>
         <a href="#gallery">瞬间</a>
+        <a href="#booth">相馆</a>
         <a href="#spark">音乐</a>
+        <a href="#live">直播</a>
+        <a href="museum.html">展馆</a>
         <a href="#letter">信笺</a>
         <a href="#support">应援</a>
         <a href="#wishes">许愿墙</a>
@@ -143,7 +150,9 @@
     <a href="#home" class="is-active" aria-label="序章" aria-current="location" data-rail="home"><span>序章</span></a>
     <a href="#about" aria-label="关于她" data-rail="about"><span>关于她</span></a>
     <a href="#gallery" aria-label="瞬间" data-rail="gallery"><span>瞬间</span></a>
+    <a href="#booth" aria-label="相馆" data-rail="booth"><span>相馆</span></a>
     <a href="#spark" aria-label="音乐" data-rail="spark"><span>音乐</span></a>
+    <a href="#live" aria-label="直播" data-rail="live"><span>直播</span></a>
     <a href="#letter" aria-label="信笺" data-rail="letter"><span>信笺</span></a>
     <a href="#support" aria-label="应援" data-rail="support"><span>应援</span></a>
     <a href="#wishes" aria-label="许愿墙" data-rail="wishes"><span>许愿墙</span></a>
@@ -450,6 +459,93 @@
       </div>
     </section>
 
+    <!-- ARCHIVE -->
+    <section class="section archive" id="archive">
+      <div class="archive__bg" aria-hidden="true">
+        <img src="assets/img/museum-preview.webp?v=15" alt="" loading="lazy">
+      </div>
+      <div class="container archive__inner">
+        <div class="archive__copy reveal">
+          <p class="section-label">360° — VIRTUAL EXHIBITION</p>
+          <h2 class="archive__title">THE WINTER<br><em>ARCHIVE.</em></h2>
+          <p class="archive__desc">八个展厅：童年、出道前、每一个时期，到 2026。<br>拖动环视，点击作品。</p>
+          <div class="archive__actions">
+            <a class="btn btn--primary archive__cta" href="museum.html">
+              进入虚拟展馆
+              <svg aria-hidden="true"><use href="#i-arrow"></use></svg>
+            </a>
+            <span class="archive__note">建议横屏 · 支持全屏</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PHOTO BOOTH -->
+    <section class="section booth" id="booth">
+      <div class="container">
+        <div class="section-head section-head--split reveal">
+          <div>
+            <p class="section-label">03 — Photo Booth</p>
+            <h2 class="section-title">拍一张，<br>留给 0101。</h2>
+          </div>
+          <p class="section-sub">选四张照片，拍一条<br>只有你名字的四格胶片。</p>
+        </div>
+
+        <div class="booth__grid">
+          <form class="booth__console glass reveal" id="boothForm" novalidate>
+            <div class="booth__console-head">
+              <span class="booth__kicker">0101 PHOTO BOOTH</span>
+              <span class="booth__status" id="boothStatus"><i aria-hidden="true"></i><span id="boothStatusText">READY</span></span>
+            </div>
+
+            <div class="booth__field">
+              <label for="boothName">印在胶片上的名字 <small>选填</small></label>
+              <input id="boothName" name="booth-name" type="text" maxlength="12" placeholder="MY" autocomplete="off">
+            </div>
+
+            <div class="booth__pick">
+              <div class="booth__pick-head">
+                <span>选四张照片</span>
+                <span id="boothPickCount">4 / 4</span>
+              </div>
+              <div class="booth__thumbs" id="boothThumbs"></div>
+            </div>
+
+            <div class="booth__styles" role="group" aria-label="胶片风格">
+              <button class="booth__style is-active" type="button" data-booth-style="clear" aria-pressed="true">CLEAR <small>原色</small></button>
+              <button class="booth__style" type="button" data-booth-style="noir" aria-pressed="false">NOIR <small>黑白</small></button>
+              <button class="booth__style" type="button" data-booth-style="rose" aria-pressed="false">ROSÉ <small>玫瑰</small></button>
+            </div>
+
+            <div class="booth__actions">
+              <button class="btn btn--primary booth__shoot" id="boothShoot" type="submit">
+                <svg aria-hidden="true"><use href="#i-camera"></use></svg>
+                <span id="boothShootLabel">开始拍照</span>
+              </button>
+              <button class="btn btn--ghost booth__save" id="boothSave" type="button" disabled>保存胶片</button>
+            </div>
+            <p class="booth__note" id="boothNote">按下拍摄键，倒计时结束后四格依次显影。</p>
+          </form>
+
+          <div class="booth__stage reveal" id="boothStage" style="--reveal-delay:.1s">
+            <p class="booth__sign" aria-hidden="true">0101 PHOTO BOOTH</p>
+            <div class="booth__display" id="boothDisplay">
+              <div class="booth-strip" id="boothStrip" data-style="clear" role="img" aria-label="当前的四格胶片预览">
+                <div class="booth-strip__frames" id="boothFrames"></div>
+                <div class="booth-strip__label">
+                  <span>WINTER · 0101</span>
+                  <span id="boothStamp">MY · 2027.01.01</span>
+                </div>
+              </div>
+              <div class="booth__countdown" id="boothCountdown" aria-live="assertive"></div>
+              <div class="booth__flash" id="boothFlash" aria-hidden="true"></div>
+            </div>
+            <p class="booth__hint" id="boothHint">四张照片会按顺序印进胶片。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- SPARK -->
     <section class="spark-band" id="spark" aria-labelledby="sparkTitle">
       <div class="container">
@@ -513,11 +609,54 @@
       </div>
     </section>
 
+    <!-- LIVE -->
+    <section class="section live" id="live">
+      <div class="container">
+        <div class="live__grid">
+          <div class="live__copy reveal">
+            <p class="section-label">ON AIR — 0101 LIVE</p>
+            <h2 class="live__title">这一刻，<br>屏幕上是你的话。</h2>
+            <p class="live__desc">许愿墙里的祝福，会一条条出现在这块屏上。</p>
+            <div class="live__controls">
+              <button class="live__arrow" id="livePrev" type="button" aria-label="上一条祝福">
+                <svg aria-hidden="true"><use href="#i-chevron-left"></use></svg>
+              </button>
+              <span class="live__counter" id="liveCounter">01 / 01</span>
+              <button class="live__arrow" id="liveNext" type="button" aria-label="下一条祝福">
+                <svg aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+              </button>
+            </div>
+            <a class="btn btn--primary live__cta" href="#wishForm">写一句，投上屏 <svg aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+          </div>
+
+          <div class="live__stage reveal" style="--reveal-delay:.1s">
+            <div class="led-wall">
+              <div class="led-wall__screen" id="ledScreen">
+                <img class="led-wall__image is-active" id="liveImageA" src="assets/img/gallery-daylight.webp" alt="" width="900" height="1125">
+                <img class="led-wall__image" id="liveImageB" src="assets/img/gallery-first-snow.webp" alt="" width="900" height="1125">
+                <div class="led-wall__shade" aria-hidden="true"></div>
+                <div class="led-wall__scan" aria-hidden="true"></div>
+                <div class="led-wall__top">
+                  <span>WINTER · 0101</span>
+                  <span class="led-wall__live"><i aria-hidden="true"></i> LIVE</span>
+                </div>
+                <div class="led-wall__body">
+                  <p class="led-wall__message" id="ledMessage" data-size="md">生日快乐，WINTER。</p>
+                  <p class="led-wall__name" id="ledName">— MY</p>
+                </div>
+              </div>
+              <div class="led-wall__base" aria-hidden="true"><span>0101</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- LETTER -->
     <section class="letter" id="letter">
       <div class="container letter__grid">
         <div class="letter__intro reveal">
-          <p class="section-label">03 — A Letter</p>
+          <p class="section-label">04 — A Letter</p>
           <h2 class="section-title">写给 WINTER 的<br>一封信。</h2>
           <p class="letter__lead">一封短信，放在这里。</p>
           <div class="letter__route" aria-hidden="true">
@@ -559,7 +698,7 @@
       <div class="container">
         <div class="section-head section-head--split reveal">
           <div>
-            <p class="section-label">04 — Make a Wish</p>
+            <p class="section-label">05 — Make a Wish</p>
             <h2 class="section-title">许个愿，<br>也说句生日快乐。</h2>
           </div>
           <p class="section-sub">三根蜡烛，一个愿望。<br>下面还有可以下载的应援素材。</p>
@@ -788,10 +927,22 @@
       <div class="container">
         <div class="section-head section-head--split reveal">
           <div>
-            <p class="section-label">05 — Wishes</p>
+            <p class="section-label">06 — Wishes</p>
             <h2 class="section-title">写一句<br>生日祝福。</h2>
           </div>
-          <p class="section-sub">写给 WINTER 的留言。<br>发布后会显示在下方。</p>
+          <p class="section-sub">写给 WINTER 的留言。<br>发布后会出现在这片天空里。</p>
+        </div>
+
+        <div class="wish-sky" id="wishSky" aria-label="愿望星空：大家写给 WINTER 的祝福">
+          <canvas class="wish-sky__canvas" id="wishSkyCanvas" aria-hidden="true"></canvas>
+          <div class="wish-sky__intro">
+            <span class="wish-sky__kicker">WISH SKY · 0101</span>
+            <p class="wish-sky__line">每一条愿望，都在这里。</p>
+          </div>
+          <span class="wish-sky__count" id="wishSkyCount" aria-live="polite">正在点亮…</span>
+          <p class="wish-sky__hint">把光标移到雪上，或点一下。</p>
+          <a class="btn btn--primary wish-sky__cta" href="#wishForm">写一句 <svg aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+          <div class="wish-sky__tip" id="wishSkyTip" role="status" hidden></div>
         </div>
 
         <div class="wishes__grid">
@@ -826,10 +977,6 @@
             <button class="btn btn--primary wish-form__submit" id="wishSubmit" type="submit">
               <span id="wishSubmitLabel">发布祝福</span>
               <svg aria-hidden="true"><use href="#i-arrow"></use></svg>
-            </button>
-            <button class="btn btn--ghost wish-form__card" id="wishCardBtn" type="button">
-              <svg aria-hidden="true"><use href="#i-star"></use></svg>
-              <span>生成我的应援卡</span>
             </button>
             <p class="wish-form__note" id="wishNote">祝福会保存在本站，最多 120 字。</p>
           </form>
@@ -867,13 +1014,17 @@
           <h4>EXPLORE</h4>
           <a href="#about">关于她</a>
           <a href="#gallery">瞬间</a>
+          <a href="#booth">相馆</a>
           <a href="#spark">音乐</a>
-            <a href="#letter">信笺</a>
+          <a href="#live">直播</a>
+          <a href="museum.html">虚拟展馆</a>
+          <a href="#letter">信笺</a>
           <a href="#support">应援</a>
           <a href="#wishes">许愿墙</a>
         </div>
         <div class="footer__col">
           <h4>LITTLE THINGS</h4>
+          <a href="museum.html">THE WINTER ARCHIVE</a>
           <button type="button" data-spark-toggle aria-pressed="false"><span data-spark-label>播放音乐</span></button>
           <button type="button" id="openCredits">影像致谢</button>
         </div>
@@ -938,24 +1089,15 @@
     </div>
   </div>
 
-  <dialog class="card-dialog" id="wishCardDialog" aria-labelledby="wishCardTitle">
-    <div class="card-dialog__head">
-      <h3 id="wishCardTitle">我的 0101 应援卡</h3>
-      <button class="card-dialog__close" id="wishCardClose" type="button" aria-label="关闭">×</button>
-    </div>
-    <img class="card-dialog__preview" id="wishCardPreview" alt="我的 WINTER 0101 应援卡预览" width="1080" height="1440">
-    <div class="card-dialog__actions">
-      <button class="btn btn--primary" id="wishCardDownload" type="button">保存图片</button>
-      <button class="btn btn--ghost" id="wishCardCloseBtn" type="button">关闭</button>
-    </div>
-  </dialog>
-
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <noscript>
     <div class="noscript-note">启用 JavaScript 后可以看到雪花、倒计时、WINTER solo 点唱机和许愿墙的完整效果。</div>
   </noscript>
 
-  <script src="app.js?v=20261217" defer></script>
+  <script src="app.js?v=20261217b" defer></script>
+  <script src="wish-sky.js?v=1" defer></script>
+  <script src="photo-booth.js?v=1" defer></script>
+  <script src="live-wall.js?v=1" defer></script>
 </body>
 </html>
