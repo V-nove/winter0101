@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>THE WINTER HOUSE · 0101 新房子第一段</title>
+  <meta name="description" content="WINTER（金旼炡）0101 虚拟展馆：八个展厅，从童年、出道前，到 2026 的愿望。拖动环视，点击作品。">
+  <meta name="theme-color" content="#03060b">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;1,6..96,400;1,6..96,500&family=Manrope:wght@300;400;500;600&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="museum.css?v=22">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./assets/vendor/three.module.min.js"
+      }
+    }
+  </script>
+</head>
+<body class="museum-body">
+  <main class="museum" id="museumApp">
+    <canvas class="museum__canvas" id="museumCanvas" aria-label="WINTER 0101 虚拟展馆，拖动环视并点击作品"></canvas>
+    <div class="museum__vignette" aria-hidden="true"></div>
+    <div class="museum__grain" aria-hidden="true"></div>
+    <div class="museum-hotspots" id="museumHotspots" aria-hidden="true"></div>
+
+    <header class="museum-hud" id="museumHud" aria-hidden="true">
+      <a class="museum-brand" href="index.html" aria-label="返回 WINTER 0101 生日站">
+        <span class="museum-brand__name">WINTER</span>
+        <span class="museum-brand__sub">0101 · THE HOUSE</span>
+      </a>
+
+      <div class="museum-tools">
+        <button class="museum-tool" id="museumFullscreen" type="button" aria-label="全屏">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>
+        </button>
+        <a class="museum-back" href="index.html">返回生日站</a>
+      </div>
+    </header>
+
+    <div class="museum-strip-hint" id="museumHint" aria-hidden="true">点击门或画框 · 镜头会先推近</div>
+    <div id="museumRoomLabel" class="museum-strip-hint" style="bottom:6.4rem;letter-spacing:.18em;color:#c9a15a"></div>
+
+    <section class="museum-gate" id="museumGate" aria-labelledby="museumGateTitle">
+      <div class="museum-gate__inner">
+        <p class="museum-gate__eyebrow">WINTER · 0101 — THE HOUSE</p>
+        <h1 class="museum-gate__title" id="museumGateTitle">THE <em>WINTER</em><br>HOUSE</h1>
+        <p class="museum-gate__desc">新房子第一段：门厅 → 主楼梯厅 → 客厅 / 图书室。<br>先点门，镜头推近并穿过门进入下一间；不是直接跳房间。每间房的墙、楼梯、门和展挂都不一样。</p>
+        <div class="museum-gate__actions">
+          <button class="museum-btn museum-btn--primary" id="museumEnter" type="button" disabled>
+            <span>进入展馆</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+          </button>
+          <a class="museum-gate__backlink" href="index.html">先回生日站</a>
+        </div>
+        <p class="museum-gate__note">建议横屏 · 点击右上角可全屏 · 第一段结构测试</p>
+      </div>
+      <div class="museum-gate__side" aria-hidden="true">
+        <span>KIM MINJEONG</span>
+        <i></i>
+        <span>SEOUL · 0101</span>
+      </div>
+    </section>
+
+    <div class="museum-loader" id="museumLoader" role="status">
+      <span>LOADING THE ARCHIVE</span>
+      <i aria-hidden="true"></i>
+    </div>
+
+    <div class="museum-fade" id="museumFade" aria-hidden="true"></div>
+
+    <div class="museum-player" id="museumPlayer" hidden>
+      <img class="museum-player__cover" id="museumPlayerCover" src="assets/img/spark-cover.webp" alt="">
+      <div class="museum-player__meta">
+        <strong id="museumPlayerTitle">Spark</strong>
+        <span>WINTER · SOLO</span>
+      </div>
+      <button class="museum-player__toggle" id="museumPlayerToggle" type="button" aria-label="播放或暂停">
+        <svg class="museum-player__play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5Z"/></svg>
+        <svg class="museum-player__pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+      </button>
+      <div class="museum-player__progress" aria-hidden="true"><i id="museumPlayerProgress"></i></div>
+      <button class="museum-player__close" id="museumPlayerClose" type="button" aria-label="关闭播放器">×</button>
+      <audio id="museumAudio" preload="metadata"></audio>
+    </div>
+
+    <dialog class="museum-modal" id="museumModal" aria-labelledby="museumModalTitle">
+      <button class="museum-modal__close" id="museumModalClose" type="button" aria-label="关闭作品详情">×</button>
+      <div class="museum-modal__media">
+        <img id="museumModalImage" src="assets/img/gallery-first-snow.webp" alt="" width="900" height="1125">
+        <div class="museum-modal__video" id="museumModalVideoWrap" hidden>
+          <video id="museumModalVideo" controls playsinline preload="metadata"></video>
+        </div>
+      </div>
+      <div class="museum-modal__copy">
+        <p class="museum-modal__eyebrow" id="museumModalKicker">FROZEN MOMENT</p>
+        <h2 id="museumModalTitle">FIRST SNOW</h2>
+        <p class="museum-modal__desc" id="museumModalDesc"></p>
+        <p class="museum-modal__credit" id="museumModalCredit"></p>
+      </div>
+    </dialog>
+  </main>
+
+  <noscript>
+    <p class="museum-noscript">这个虚拟展馆需要启用 JavaScript 与 WebGL。</p>
+  </noscript>
+
+  <script type="module" src="house.js?v=1"></script>
+</body>
+</html>
