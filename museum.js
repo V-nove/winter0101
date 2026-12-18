@@ -78,14 +78,14 @@ const ROOMS = {
 };
 
 const PANO_SOURCES = {
-  entrance: { desktop: 'assets/img/pano/entrance.webp?v=7', mobile: 'assets/img/pano/mobile/entrance.webp?v=7' },
-  childhood: { desktop: 'assets/img/pano/childhood.webp?v=7', mobile: 'assets/img/pano/mobile/childhood.webp?v=7' },
-  predebut: { desktop: 'assets/img/pano/predebut.webp?v=7', mobile: 'assets/img/pano/mobile/predebut.webp?v=7' },
-  early: { desktop: 'assets/img/pano/early.webp?v=7', mobile: 'assets/img/pano/mobile/early.webp?v=7' },
-  rise: { desktop: 'assets/img/pano/rise.webp?v=7', mobile: 'assets/img/pano/mobile/rise.webp?v=7' },
-  milestones: { desktop: 'assets/img/pano/milestones.webp?v=7', mobile: 'assets/img/pano/mobile/milestones.webp?v=7' },
-  listening: { desktop: 'assets/img/pano/listening.webp?v=7', mobile: 'assets/img/pano/mobile/listening.webp?v=7' },
-  finale: { desktop: 'assets/img/pano/finale.webp?v=7', mobile: 'assets/img/pano/mobile/finale.webp?v=7' }
+  entrance: { desktop: 'assets/img/pano/entrance.webp?v=8', mobile: 'assets/img/pano/mobile/entrance.webp?v=8' },
+  childhood: { desktop: 'assets/img/pano/childhood.webp?v=8', mobile: 'assets/img/pano/mobile/childhood.webp?v=8' },
+  predebut: { desktop: 'assets/img/pano/predebut.webp?v=8', mobile: 'assets/img/pano/mobile/predebut.webp?v=8' },
+  early: { desktop: 'assets/img/pano/early.webp?v=8', mobile: 'assets/img/pano/mobile/early.webp?v=8' },
+  rise: { desktop: 'assets/img/pano/rise.webp?v=8', mobile: 'assets/img/pano/mobile/rise.webp?v=8' },
+  milestones: { desktop: 'assets/img/pano/milestones.webp?v=8', mobile: 'assets/img/pano/mobile/milestones.webp?v=8' },
+  listening: { desktop: 'assets/img/pano/listening.webp?v=8', mobile: 'assets/img/pano/mobile/listening.webp?v=8' },
+  finale: { desktop: 'assets/img/pano/finale.webp?v=8', mobile: 'assets/img/pano/mobile/finale.webp?v=8' }
 };
 const USE_MOBILE_PANO = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 820;
 
@@ -376,7 +376,7 @@ function handleResize() {
   if (!renderer || !camera) return;
   const width = window.innerWidth;
   const height = window.innerHeight;
-  const scale = Math.min(window.devicePixelRatio || 1, 2);
+  const scale = window.innerWidth < 820 ? Math.min(window.devicePixelRatio || 1, 1.5) : Math.min(window.devicePixelRatio || 1, 1.25);
   renderer.setPixelRatio(scale);
   renderer.setSize(width, height, false);
   camera.aspect = width / height;
@@ -497,7 +497,7 @@ async function loadPano(roomName) {
   texture.generateMipmaps = false;
   texture.minFilter = THREE.LinearFilter;
   texture.magFilter = THREE.LinearFilter;
-  texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
   return texture;
 }
 
@@ -518,7 +518,7 @@ async function boot() {
   });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NoToneMapping;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(window.innerWidth < 820 ? Math.min(window.devicePixelRatio || 1, 1.5) : Math.min(window.devicePixelRatio || 1, 1.25));
   renderer.setSize(window.innerWidth, window.innerHeight, false);
 
   scene = new THREE.Scene();
