@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import MUSEUM_HOTSPOTS from './assets/museum-hotspots.js?v=9';
+import MUSEUM_HOTSPOTS from './assets/museum-hotspots.js?v=10';
 
 const canvas = document.getElementById('museumCanvas');
 const app = document.getElementById('museumApp');
@@ -37,55 +37,55 @@ const audio = document.getElementById('museumAudio');
 const ROOMS = {
   entrance: {
     label: '01 / 08 — ENTRANCE',
-    pitch: 0.035,
+    pitch: 0.055,
     hint: '拖动环视 · 点击画框或视频'
   },
   childhood: {
     label: '02 / 08 — BEFORE 0101',
-    pitch: 0.035,
+    pitch: 0.055,
     hint: '拖动环视 · 点击画框或视频'
   },
   predebut: {
     label: '03 / 08 — BEFORE THE STAGE',
-    pitch: 0.035,
+    pitch: 0.055,
     hint: '拖动环视 · 点击画框或视频'
   },
   early: {
     label: '04 / 08 — 2020—2021',
-    pitch: 0.035,
+    pitch: 0.055,
     hint: '拖动环视 · 点击画框或视频'
   },
   rise: {
     label: '05 / 08 — 2022—2023',
-    pitch: 0.035,
+    pitch: 0.055,
     hint: '拖动环视 · 点击画框或视频'
   },
   milestones: {
     label: '06 / 08 — 2024—2025',
-    pitch: 0.035,
+    pitch: 0.055,
     hint: '拖动环视 · 点击画框或视频'
   },
   listening: {
     label: '07 / 08 — LISTENING ROOM',
-    pitch: 0.035,
+    pitch: 0.055,
     hint: '拖动环视 · 点击封面播放'
   },
   finale: {
     label: '08 / 08 — THE WISH · 2026',
-    pitch: 0.035,
+    pitch: 0.055,
     hint: '拖动环视 · 点击画框或视频'
   }
 };
 
 const PANO_SOURCES = {
-  entrance: { desktop: 'assets/img/pano/entrance.webp?v=8', mobile: 'assets/img/pano/mobile/entrance.webp?v=8' },
-  childhood: { desktop: 'assets/img/pano/childhood.webp?v=8', mobile: 'assets/img/pano/mobile/childhood.webp?v=8' },
-  predebut: { desktop: 'assets/img/pano/predebut.webp?v=8', mobile: 'assets/img/pano/mobile/predebut.webp?v=8' },
-  early: { desktop: 'assets/img/pano/early.webp?v=8', mobile: 'assets/img/pano/mobile/early.webp?v=8' },
-  rise: { desktop: 'assets/img/pano/rise.webp?v=8', mobile: 'assets/img/pano/mobile/rise.webp?v=8' },
-  milestones: { desktop: 'assets/img/pano/milestones.webp?v=8', mobile: 'assets/img/pano/mobile/milestones.webp?v=8' },
-  listening: { desktop: 'assets/img/pano/listening.webp?v=8', mobile: 'assets/img/pano/mobile/listening.webp?v=8' },
-  finale: { desktop: 'assets/img/pano/finale.webp?v=8', mobile: 'assets/img/pano/mobile/finale.webp?v=8' }
+  entrance: { desktop: 'assets/img/pano/entrance.webp?v=9', mobile: 'assets/img/pano/mobile/entrance.webp?v=9' },
+  childhood: { desktop: 'assets/img/pano/childhood.webp?v=9', mobile: 'assets/img/pano/mobile/childhood.webp?v=9' },
+  predebut: { desktop: 'assets/img/pano/predebut.webp?v=9', mobile: 'assets/img/pano/mobile/predebut.webp?v=9' },
+  early: { desktop: 'assets/img/pano/early.webp?v=9', mobile: 'assets/img/pano/mobile/early.webp?v=9' },
+  rise: { desktop: 'assets/img/pano/rise.webp?v=9', mobile: 'assets/img/pano/mobile/rise.webp?v=9' },
+  milestones: { desktop: 'assets/img/pano/milestones.webp?v=9', mobile: 'assets/img/pano/mobile/milestones.webp?v=9' },
+  listening: { desktop: 'assets/img/pano/listening.webp?v=9', mobile: 'assets/img/pano/mobile/listening.webp?v=9' },
+  finale: { desktop: 'assets/img/pano/finale.webp?v=9', mobile: 'assets/img/pano/mobile/finale.webp?v=9' }
 };
 const USE_MOBILE_PANO = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 820;
 
@@ -108,9 +108,9 @@ let dragging = false;
 let lastX = 0;
 let lastY = 0;
 let yaw = 0;
-let pitch = 0.035;
+let pitch = 0.055;
 let targetYaw = 0;
-let targetPitch = 0.035;
+let targetPitch = 0.055;
 let rafId = 0;
 let ready = false;
 let currentTrack = null;
@@ -157,7 +157,7 @@ function resetCamera(roomName) {
   const config = ROOMS[roomName] || {};
   targetYaw = 0;
   yaw = 0;
-  targetPitch = config.pitch || 0.035;
+  targetPitch = config.pitch || 0.055;
   pitch = targetPitch;
   camera.rotation.set(pitch, 0, 0, 'YXZ');
   canvas.classList.remove('is-dragging');
