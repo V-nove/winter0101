@@ -218,6 +218,14 @@ function updateHotspotPositions() {
   });
 }
 
+function focusOnHotspot(entry, done) {
+  if (!ready || !entered || transitioning || !camera || !entry) return;
+  targetYaw = typeof entry.yaw === 'number' ? entry.yaw : targetYaw;
+  targetPitch = typeof entry.pitch === 'number' ? entry.pitch : targetPitch;
+  animateFov(baseFov() * 0.68, 520);
+  window.setTimeout(done, 560);
+}
+
 function createHotspotElement(entry) {
   const button = document.createElement('button');
   button.type = 'button';
@@ -239,10 +247,12 @@ function createHotspotElement(entry) {
   button.addEventListener('click', (event) => {
     event.stopPropagation();
     if (art.type === 'track') {
-      const track = getTrack(art.trackId);
-      if (track) playTrack(track);
+      focusOnHotspot(entry, () => {
+        const track = getTrack(art.trackId);
+        if (track) playTrack(track);
+      });
     } else {
-      openArtwork(art);
+      focusOnHotspot(entry, () => openArtwork(art));
     }
   });
   return button;
@@ -451,6 +461,7 @@ function bindUI() {
 
   if (modal) {
     if (modalClose) modalClose.addEventListener('click', () => modal.close());
+  if (modal) modal.addEventListener('close', () => { if (entered && camera) animateFov(baseFov(), 600); });
     modal.addEventListener('close', stopModalVideo);
     modal.addEventListener('click', (event) => {
       if (event.target === modal) modal.close();
