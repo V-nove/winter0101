@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import MUSEUM_HOTSPOTS from './assets/museum-hotspots.js?v=5';
+import MUSEUM_HOTSPOTS from './assets/museum-hotspots.js?v=6';
 
 const canvas = document.getElementById('museumCanvas');
 const app = document.getElementById('museumApp');
@@ -23,6 +23,8 @@ const modalTitle = document.getElementById('museumModalTitle');
 const modalDesc = document.getElementById('museumModalDesc');
 const modalCredit = document.getElementById('museumModalCredit');
 const modalClose = document.getElementById('museumModalClose');
+const modalVideoWrap = document.getElementById('museumModalVideoWrap');
+const modalVideo = document.getElementById('museumModalVideo');
 
 const player = document.getElementById('museumPlayer');
 const playerCover = document.getElementById('museumPlayerCover');
@@ -36,54 +38,54 @@ const ROOMS = {
   entrance: {
     label: '01 / 08 — ENTRANCE',
     pitch: 0.035,
-    hint: '拖动环视 · 点击圆点'
+    hint: '拖动环视 · 点击画框或视频'
   },
   childhood: {
     label: '02 / 08 — BEFORE 0101',
     pitch: 0.035,
-    hint: '拖动环视 · 点击圆点'
+    hint: '拖动环视 · 点击画框或视频'
   },
   predebut: {
     label: '03 / 08 — BEFORE THE STAGE',
     pitch: 0.035,
-    hint: '拖动环视 · 点击圆点'
+    hint: '拖动环视 · 点击画框或视频'
   },
   early: {
     label: '04 / 08 — 2020—2021',
     pitch: 0.035,
-    hint: '拖动环视 · 点击圆点'
+    hint: '拖动环视 · 点击画框或视频'
   },
   rise: {
     label: '05 / 08 — 2022—2023',
     pitch: 0.035,
-    hint: '拖动环视 · 点击圆点'
+    hint: '拖动环视 · 点击画框或视频'
   },
   milestones: {
     label: '06 / 08 — 2024—2025',
     pitch: 0.035,
-    hint: '拖动环视 · 点击圆点'
+    hint: '拖动环视 · 点击画框或视频'
   },
   listening: {
     label: '07 / 08 — LISTENING ROOM',
     pitch: 0.035,
-    hint: '拖动环视 · 点击圆点播放'
+    hint: '拖动环视 · 点击封面播放'
   },
   finale: {
     label: '08 / 08 — THE WISH · 2026',
     pitch: 0.035,
-    hint: '拖动环视 · 点击圆点'
+    hint: '拖动环视 · 点击画框或视频'
   }
 };
 
 const PANO_SOURCES = {
-  entrance: { desktop: 'assets/img/pano/entrance.webp?v=3', mobile: 'assets/img/pano/mobile/entrance.webp?v=3' },
-  childhood: { desktop: 'assets/img/pano/childhood.webp?v=3', mobile: 'assets/img/pano/mobile/childhood.webp?v=3' },
-  predebut: { desktop: 'assets/img/pano/predebut.webp?v=3', mobile: 'assets/img/pano/mobile/predebut.webp?v=3' },
-  early: { desktop: 'assets/img/pano/early.webp?v=3', mobile: 'assets/img/pano/mobile/early.webp?v=3' },
-  rise: { desktop: 'assets/img/pano/rise.webp?v=3', mobile: 'assets/img/pano/mobile/rise.webp?v=3' },
-  milestones: { desktop: 'assets/img/pano/milestones.webp?v=3', mobile: 'assets/img/pano/mobile/milestones.webp?v=3' },
-  listening: { desktop: 'assets/img/pano/listening.webp?v=3', mobile: 'assets/img/pano/mobile/listening.webp?v=3' },
-  finale: { desktop: 'assets/img/pano/finale.webp?v=3', mobile: 'assets/img/pano/mobile/finale.webp?v=3' }
+  entrance: { desktop: 'assets/img/pano/entrance.webp?v=4', mobile: 'assets/img/pano/mobile/entrance.webp?v=4' },
+  childhood: { desktop: 'assets/img/pano/childhood.webp?v=4', mobile: 'assets/img/pano/mobile/childhood.webp?v=4' },
+  predebut: { desktop: 'assets/img/pano/predebut.webp?v=4', mobile: 'assets/img/pano/mobile/predebut.webp?v=4' },
+  early: { desktop: 'assets/img/pano/early.webp?v=4', mobile: 'assets/img/pano/mobile/early.webp?v=4' },
+  rise: { desktop: 'assets/img/pano/rise.webp?v=4', mobile: 'assets/img/pano/mobile/rise.webp?v=4' },
+  milestones: { desktop: 'assets/img/pano/milestones.webp?v=4', mobile: 'assets/img/pano/mobile/milestones.webp?v=4' },
+  listening: { desktop: 'assets/img/pano/listening.webp?v=4', mobile: 'assets/img/pano/mobile/listening.webp?v=4' },
+  finale: { desktop: 'assets/img/pano/finale.webp?v=4', mobile: 'assets/img/pano/mobile/finale.webp?v=4' }
 };
 const USE_MOBILE_PANO = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 820;
 
@@ -247,14 +249,48 @@ function setHotspots(roomName) {
   updateHotspotPositions();
 }
 
+function stopModalVideo() {
+  if (modalVideo) {
+    modalVideo.pause();
+    modalVideo.removeAttribute('src');
+    modalVideo.load();
+  }
+  if (modalVideoWrap) modalVideoWrap.hidden = true;
+  if (modalImage) modalImage.hidden = false;
+  if (modal) modal.classList.remove('is-video');
+}
+
 function openArtwork(art) {
   if (!modal || !art) return;
-  modalImage.src = art.image || '';
-  modalImage.alt = art.alt || art.title || '';
+  const isVideo = art.type === 'video' && !!art.videoSrc;
+  modal.classList.toggle('is-video', isVideo);
   modalKicker.textContent = art.kicker || '0101 ARCHIVE';
   modalTitle.textContent = art.title || '';
   modalDesc.textContent = art.desc || '';
   modalCredit.textContent = art.credit || '';
+  if (isVideo) {
+    if (modalImage) modalImage.hidden = true;
+    if (modalVideoWrap) modalVideoWrap.hidden = false;
+    if (modalVideo) {
+      modalVideo.poster = art.image || '';
+      modalVideo.src = art.videoSrc;
+      const playPromise = modalVideo.play();
+      if (playPromise && typeof playPromise.catch === 'function') playPromise.catch(() => {});
+      if (audio && !audio.paused) audio.pause();
+    }
+  } else {
+    if (modalVideo) {
+      modalVideo.pause();
+      modalVideo.removeAttribute('src');
+      modalVideo.load();
+    }
+    if (modalVideoWrap) modalVideoWrap.hidden = true;
+    if (modalImage) {
+      modalImage.hidden = false;
+      modalImage.src = art.image || '';
+      modalImage.alt = art.alt || art.title || '';
+    }
+  }
   if (typeof modal.showModal === 'function') modal.showModal();
 }
 
@@ -366,6 +402,7 @@ function bindUI() {
 
   if (modal) {
     if (modalClose) modalClose.addEventListener('click', () => modal.close());
+    modal.addEventListener('close', stopModalVideo);
     modal.addEventListener('click', (event) => {
       if (event.target === modal) modal.close();
     });
