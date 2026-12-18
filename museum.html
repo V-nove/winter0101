@@ -3,14 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>THE WINTER ARCHIVE · 0101 虚拟展馆</title>
-  <meta name="description" content="WINTER（金旼炡）0101 虚拟展馆：八个展厅，从童年、出道前，到 2026 的愿望。拖动环视，点击作品。">
+  <title>THE WINTER ARCHIVE · 0101 自由行走展馆</title>
+  <meta name="description" content="WINTER（金旼炡）0101 自由行走 3D 展馆：穿过走廊、走进八个展厅，从童年、出道前，到 2026 的愿望。">
   <meta name="theme-color" content="#03060b">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;1,6..96,400;1,6..96,500&family=Manrope:wght@300;400;500;600&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="museum.css?v=22">
+  <link rel="stylesheet" href="walk.css?v=1">
   <script type="importmap">
     {
       "imports": {
@@ -78,9 +79,9 @@
 
     <section class="museum-gate" id="museumGate" aria-labelledby="museumGateTitle">
       <div class="museum-gate__inner">
-        <p class="museum-gate__eyebrow">WINTER · 0101 — VIRTUAL EXHIBITION</p>
+        <p class="museum-gate__eyebrow">WINTER · 0101 — WALK-THROUGH EXHIBITION</p>
         <h1 class="museum-gate__title" id="museumGateTitle">THE <em>WINTER</em><br>ARCHIVE</h1>
-        <p class="museum-gate__desc">八个展厅：序厅、童年、出道前、2020—2021、2022—2023、2024—2025、聆听室、2026。<br>从她小时候，走到每一个站上舞台的时代；点击画框或视频，停留更久一点。</p>
+        <p class="museum-gate__desc">这不是旋转全景。你会真正走进一座房子：穿过长廊，推开一扇扇门，进入八个展厅，走到画框和视频面前。<br>从她小时候，走到每一个站上舞台的时代。</p>
         <div class="museum-gate__actions">
           <button class="museum-btn museum-btn--primary" id="museumEnter" type="button" disabled>
             <span>进入展馆</span>
@@ -88,7 +89,7 @@
           </button>
           <a class="museum-gate__backlink" href="index.html">先回生日站</a>
         </div>
-        <p class="museum-gate__note">建议横屏 · 点击右上角可全屏 · 空间背景 Poly Haven（CC0）</p>
+        <p class="museum-gate__note">W A S D 行走 · 鼠标环视 · 点击画面锁定鼠标 · ESC 释放 · 移动端左侧摇杆、右侧拖动</p>
       </div>
       <div class="museum-gate__side" aria-hidden="true">
         <span>KIM MINJEONG</span>
@@ -98,7 +99,7 @@
     </section>
 
     <div class="museum-loader" id="museumLoader" role="status">
-      <span>LOADING THE ARCHIVE</span>
+      <span>BUILDING THE HOUSE</span>
       <i aria-hidden="true"></i>
     </div>
 
@@ -118,6 +119,13 @@
       <button class="museum-player__close" id="museumPlayerClose" type="button" aria-label="关闭播放器">×</button>
       <audio id="museumAudio" preload="metadata"></audio>
     </div>
+
+    <div class="walk-crosshair" id="walkCrosshair" aria-hidden="true"></div>
+    <div class="walk-prompt" id="walkPrompt" hidden></div>
+    <div class="walk-roomlabel" id="walkRoomLabel" aria-hidden="true"></div>
+    <div class="walk-help" id="walkHelp" aria-hidden="true">W A S D 行走 · 鼠标环视 · 点击查看 · ESC 释放鼠标</div>
+    <div class="walk-clickhint" id="walkClickHint" hidden>点击画面开始自由行走</div>
+    <div class="walk-joystick" id="walkJoystick" aria-hidden="true"><span></span></div>
 
     <dialog class="museum-modal" id="museumModal" aria-labelledby="museumModalTitle">
       <button class="museum-modal__close" id="museumModalClose" type="button" aria-label="关闭作品详情">×</button>
@@ -140,6 +148,6 @@
     <p class="museum-noscript">这个虚拟展馆需要启用 JavaScript 与 WebGL。</p>
   </noscript>
 
-  <script type="module" src="museum.js?v=22"></script>
+  <script type="module" src="walk.js?v=1"></script>
 </body>
 </html>
