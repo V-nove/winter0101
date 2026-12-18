@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import MUSEUM_HOTSPOTS from './assets/museum-hotspots.js?v=6';
+import MUSEUM_HOTSPOTS from './assets/museum-hotspots.js?v=8';
 
 const canvas = document.getElementById('museumCanvas');
 const app = document.getElementById('museumApp');
@@ -78,14 +78,14 @@ const ROOMS = {
 };
 
 const PANO_SOURCES = {
-  entrance: { desktop: 'assets/img/pano/entrance.webp?v=4', mobile: 'assets/img/pano/mobile/entrance.webp?v=4' },
-  childhood: { desktop: 'assets/img/pano/childhood.webp?v=4', mobile: 'assets/img/pano/mobile/childhood.webp?v=4' },
-  predebut: { desktop: 'assets/img/pano/predebut.webp?v=4', mobile: 'assets/img/pano/mobile/predebut.webp?v=4' },
-  early: { desktop: 'assets/img/pano/early.webp?v=4', mobile: 'assets/img/pano/mobile/early.webp?v=4' },
-  rise: { desktop: 'assets/img/pano/rise.webp?v=4', mobile: 'assets/img/pano/mobile/rise.webp?v=4' },
-  milestones: { desktop: 'assets/img/pano/milestones.webp?v=4', mobile: 'assets/img/pano/mobile/milestones.webp?v=4' },
-  listening: { desktop: 'assets/img/pano/listening.webp?v=4', mobile: 'assets/img/pano/mobile/listening.webp?v=4' },
-  finale: { desktop: 'assets/img/pano/finale.webp?v=4', mobile: 'assets/img/pano/mobile/finale.webp?v=4' }
+  entrance: { desktop: 'assets/img/pano/entrance.webp?v=6', mobile: 'assets/img/pano/mobile/entrance.webp?v=6' },
+  childhood: { desktop: 'assets/img/pano/childhood.webp?v=6', mobile: 'assets/img/pano/mobile/childhood.webp?v=6' },
+  predebut: { desktop: 'assets/img/pano/predebut.webp?v=6', mobile: 'assets/img/pano/mobile/predebut.webp?v=6' },
+  early: { desktop: 'assets/img/pano/early.webp?v=6', mobile: 'assets/img/pano/mobile/early.webp?v=6' },
+  rise: { desktop: 'assets/img/pano/rise.webp?v=6', mobile: 'assets/img/pano/mobile/rise.webp?v=6' },
+  milestones: { desktop: 'assets/img/pano/milestones.webp?v=6', mobile: 'assets/img/pano/mobile/milestones.webp?v=6' },
+  listening: { desktop: 'assets/img/pano/listening.webp?v=6', mobile: 'assets/img/pano/mobile/listening.webp?v=6' },
+  finale: { desktop: 'assets/img/pano/finale.webp?v=6', mobile: 'assets/img/pano/mobile/finale.webp?v=6' }
 };
 const USE_MOBILE_PANO = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 820;
 
