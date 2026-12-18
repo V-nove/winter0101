@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import MUSEUM_HOTSPOTS from './assets/museum-hotspots.js?v=10';
+import MUSEUM_HOTSPOTS from './assets/museum-hotspots.js?v=11';
 
 const canvas = document.getElementById('museumCanvas');
 const app = document.getElementById('museumApp');
@@ -78,14 +78,14 @@ const ROOMS = {
 };
 
 const PANO_SOURCES = {
-  entrance: { desktop: 'assets/img/pano/entrance.webp?v=9', mobile: 'assets/img/pano/mobile/entrance.webp?v=9' },
-  childhood: { desktop: 'assets/img/pano/childhood.webp?v=9', mobile: 'assets/img/pano/mobile/childhood.webp?v=9' },
-  predebut: { desktop: 'assets/img/pano/predebut.webp?v=9', mobile: 'assets/img/pano/mobile/predebut.webp?v=9' },
-  early: { desktop: 'assets/img/pano/early.webp?v=9', mobile: 'assets/img/pano/mobile/early.webp?v=9' },
-  rise: { desktop: 'assets/img/pano/rise.webp?v=9', mobile: 'assets/img/pano/mobile/rise.webp?v=9' },
-  milestones: { desktop: 'assets/img/pano/milestones.webp?v=9', mobile: 'assets/img/pano/mobile/milestones.webp?v=9' },
-  listening: { desktop: 'assets/img/pano/listening.webp?v=9', mobile: 'assets/img/pano/mobile/listening.webp?v=9' },
-  finale: { desktop: 'assets/img/pano/finale.webp?v=9', mobile: 'assets/img/pano/mobile/finale.webp?v=9' }
+  entrance: { desktop: 'assets/img/pano/entrance.webp?v=10', mobile: 'assets/img/pano/mobile/entrance.webp?v=10' },
+  childhood: { desktop: 'assets/img/pano/childhood.webp?v=10', mobile: 'assets/img/pano/mobile/childhood.webp?v=10' },
+  predebut: { desktop: 'assets/img/pano/predebut.webp?v=10', mobile: 'assets/img/pano/mobile/predebut.webp?v=10' },
+  early: { desktop: 'assets/img/pano/early.webp?v=10', mobile: 'assets/img/pano/mobile/early.webp?v=10' },
+  rise: { desktop: 'assets/img/pano/rise.webp?v=10', mobile: 'assets/img/pano/mobile/rise.webp?v=10' },
+  milestones: { desktop: 'assets/img/pano/milestones.webp?v=10', mobile: 'assets/img/pano/mobile/milestones.webp?v=10' },
+  listening: { desktop: 'assets/img/pano/listening.webp?v=10', mobile: 'assets/img/pano/mobile/listening.webp?v=10' },
+  finale: { desktop: 'assets/img/pano/finale.webp?v=10', mobile: 'assets/img/pano/mobile/finale.webp?v=10' }
 };
 const USE_MOBILE_PANO = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 820;
 
@@ -114,6 +114,10 @@ let targetPitch = 0.055;
 let rafId = 0;
 let ready = false;
 let currentTrack = null;
+let fovFrom = 72;
+let fovTo = 72;
+let fovStart = 0;
+let fovDuration = 0;
 
 function wait(ms) {
   return new Promise((resolve) => window.setTimeout(resolve, ms));
@@ -146,6 +150,14 @@ function renderFrame() {
   if (Math.abs(targetPitch - pitch) < 0.0008) pitch = targetPitch;
   camera.rotation.y = yaw;
   camera.rotation.x = pitch;
+  if (fovDuration > 0) {
+    const t = Math.min(1, (performance.now() - fovStart) / fovDuration);
+    const eased = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    camera.fov = fovFrom + (fovTo - fovFrom) * eased;
+    camera.updateProjectionMatrix();
+    if (t >= 1) fovDuration = 0;
+    else requestRender();
+  }
   camera.updateMatrixWorld(true);
   renderer.render(scene, camera);
   updateHotspotPositions();
@@ -326,13 +338,40 @@ function playTrack(track) {
   safePlay();
 }
 
+function baseFov() {
+  return camera && camera.aspect < 0.82 ? 82 : 72;
+}
+
+function animateFov(to, duration) {
+  if (!camera) return;
+  fovFrom = camera.fov;
+  fovTo = to;
+  fovStart = performance.now();
+  fovDuration = Math.max(1, duration);
+  requestRender();
+}
+
 function switchRoom(roomName) {
   if (!ready || !entered || transitioning || roomName === currentRoom || !PANO_SOURCES[roomName]) return;
   transitioning = true;
+  const target = ROOMS[roomName] || {};
   if (hotspotLayer) hotspotLayer.setAttribute('aria-hidden', 'true');
-  if (fade) fade.classList.add('is-visible');
+  if (fade) {
+    fade.dataset.label = target.label || '';
+    fade.classList.remove('is-visible');
+    fade.classList.add('is-walking');
+  }
+  // Turn toward the room's main wall while moving forward into the space.
+  targetYaw = 0;
+  targetPitch = target.pitch || 0.055;
+  const base = baseFov();
+  animateFov(base * 0.64, 540);
   window.setTimeout(async () => {
     try {
+      if (fade) {
+        fade.classList.remove('is-walking');
+        fade.classList.add('is-visible');
+      }
       const nextTexture = await loadPano(roomName);
       const previousTexture = currentTexture;
       currentRoom = roomName;
@@ -340,20 +379,30 @@ function switchRoom(roomName) {
       scene.background = nextTexture;
       if (previousTexture && previousTexture !== nextTexture) previousTexture.dispose();
       resetCamera(roomName);
+      camera.fov = base * 0.78;
+      camera.updateProjectionMatrix();
+      animateFov(base, 780);
       updateRoomUI();
       setHotspots(roomName);
       requestRender();
       window.setTimeout(() => {
-        if (fade) fade.classList.remove('is-visible');
+        if (fade) {
+          fade.classList.remove('is-visible');
+          fade.dataset.label = '';
+        }
         if (hotspotLayer) hotspotLayer.setAttribute('aria-hidden', 'false');
         transitioning = false;
-      }, 170);
+      }, 560);
     } catch (error) {
       console.error('[Museum] panorama load failed', error);
       transitioning = false;
-      if (fade) fade.classList.remove('is-visible');
+      if (fade) {
+        fade.classList.remove('is-walking');
+        fade.classList.remove('is-visible');
+        fade.dataset.label = '';
+      }
     }
-  }, 130);
+  }, 520);
 }
 
 function enterMuseum() {
@@ -380,7 +429,7 @@ function handleResize() {
   renderer.setPixelRatio(scale);
   renderer.setSize(width, height, false);
   camera.aspect = width / height;
-  camera.fov = camera.aspect < 0.82 ? 82 : 72;
+  if (fovDuration <= 0) camera.fov = camera.aspect < 0.82 ? 82 : 72;
   camera.updateProjectionMatrix();
   requestRender();
 }
