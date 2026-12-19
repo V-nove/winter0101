@@ -1,0 +1,416 @@
+import * as THREE from 'three';
+
+const canvas = document.getElementById('journeyCanvas');
+const gate = document.getElementById('journeyGate');
+const enterBtn = document.getElementById('journeyEnter');
+const loader = document.getElementById('journeyLoader');
+const nextBtn = document.getElementById('journeyNext');
+const nextHint = document.getElementById('journeyHint');
+const progressEl = document.getElementById('journeyProgress');
+const kickerEl = document.getElementById('journeyKicker');
+const titleEl = document.getElementById('journeyTitle');
+const lineEl = document.getElementById('journeyLine');
+const chapterEl = document.getElementById('journeyChapter');
+
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x030305);
+scene.fog = new THREE.FogExp2(0x030305, 0.011);
+
+const camera = new THREE.PerspectiveCamera(66, 1, 0.05, 190);
+camera.rotation.order = 'YXZ';
+const ambient = new THREE.AmbientLight(0x4b4b5a, 0.9);
+scene.add(ambient);
+const hemi = new THREE.HemisphereLight(0x8f9bb8, 0x1a120d, 0.55);
+scene.add(hemi);
+
+const textureLoader = new THREE.TextureLoader();
+const texCache = new Map();
+function tex(url) {
+  if (!texCache.has(url)) {
+    const t = textureLoader.load(url);
+    t.colorSpace = THREE.SRGBColorSpace;
+    texCache.set(url, t);
+  }
+  return texCache.get(url);
+}
+const matCache = new Map();
+function mat(color, rough = 0.75, metal = 0.05, emissive = null, ei = 0) {
+  const k = [color, rough, metal, emissive, ei].join('|');
+  if (!matCache.has(k)) {
+    matCache.set(k, new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal, emissive: emissive === null ? 0x000000 : emissive, emissiveIntensity: ei }));
+  }
+  return matCache.get(k);
+}
+const gold = mat(0xc09a5a, 0.25, 0.85);
+const dark = mat(0x0a0a0c, 0.55, 0.15);
+function box(g, w, h, d, m, x, y, z, ry = 0) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+  mesh.position.set(x, y, z); mesh.rotation.y = ry; g.add(mesh); return mesh;
+}
+function cyl(g, r1, r2, h, m, x, y, z, seg = 24) {
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, seg), m);
+  mesh.position.set(x, y, z); g.add(mesh); return mesh;
+}
+function sph(g, r, m, x, y, z, sx = 1, sy = 1, sz = 1) {
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), m);
+  mesh.position.set(x, y, z); mesh.scale.set(sx, sy, sz); g.add(mesh); return mesh;
+}
+function plane(g, w, h, m, x, y, z, ry = 0, rx = 0) {
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
+  mesh.position.set(x, y, z); mesh.rotation.set(rx, ry, 0); g.add(mesh); return mesh;
+}
+function picture(g, url, w, h, x, y, z, ry = 0) {
+  const root = new THREE.Group(); root.position.set(x, y, z); root.rotation.y = ry; g.add(root);
+  box(root, w + 0.16, h + 0.16, 0.035, dark, 0, 0, 0);
+  const bar = 0.045;
+  for (const [bw, bh, bx, by] of [[w + 0.2, bar, 0, h / 2 + 0.045], [w + 0.2, bar, 0, -h / 2 - 0.045], [bar, h + 0.02, -w / 2 - 0.045, 0], [bar, h + 0.02, w / 2 + 0.045, 0]]) {
+    box(root, bw, bh, 0.055, gold, bx, by, 0.02);
+  }
+  const m = new THREE.MeshBasicMaterial({ map: tex(url), toneMapped: false });
+  plane(root, w, h, m, 0, 0, 0.04);
+  return root;
+}
+function sign(g, text, w, h, x, y, z, ry = 0, color = '#e7cf9d', font = '600 120px Georgia') {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = Math.round(1024 * h / w);
+  const ctx = c.getContext('2d'); ctx.fillStyle = 'rgba(0,0,0,0)'; ctx.fillRect(0, 0, c.width, c.height);
+  ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = font;
+  ctx.fillText(text, c.width / 2, c.height / 2);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false });
+  return plane(g, w, h, m, x, y, z, ry);
+}
+
+const IMG = {
+  childhood: ['assets/img/archive/child-teddy.webp', 'assets/img/archive/child-1.webp', 'assets/img/archive/child-a.webp', 'assets/img/archive/child-2.webp', 'assets/img/archive/child-table.webp', 'assets/img/archive/child-toddler.webp', 'assets/img/archive/child-dance.webp'],
+  predebut: ['assets/img/archive/child-guitar.webp', 'assets/img/archive/child-predebut.webp', 'assets/img/archive/child-kid.webp', 'assets/img/archive/child-sweater.webp', 'assets/img/archive/child-uniform.webp'],
+  early: ['assets/img/archive/era-2020-a.webp', 'assets/img/archive/era-2020-b.webp', 'assets/img/archive/era-2021-a.webp', 'assets/img/archive/era-2021-c.webp'],
+  rise: ['assets/img/archive/era-2022-a.webp', 'assets/img/archive/era-2022-b.webp', 'assets/img/archive/era-2023-a.webp', 'assets/img/archive/era-2023-c.webp', 'assets/img/archive/era-2023-d.webp'],
+  milestones: ['assets/img/archive/era-2024-a.webp', 'assets/img/gallery-first-snow.webp', 'assets/img/gallery-stage-blue.webp', 'assets/img/archive/era-2025-a.webp', 'assets/img/gallery-daylight.webp'],
+  listening: ['assets/img/spark-cover.webp', 'assets/img/solo-blue.webp', 'assets/img/solo-saddle.webp'],
+  finale: ['assets/img/gallery-the-wish.webp'],
+  now: ['assets/img/hero-winter.webp', 'assets/img/about-winter.webp', 'assets/img/gallery-stage-wide.webp']
+};
+
+const STAGES = [
+  { key: 'childhood', kicker: 'BEFORE 0101', title: '小时候', line: '她还不是 WINTER 的时候。', center: 0, W: 8, D: 10, H: 3.6, camY: 1.35 },
+  { key: 'predebut', kicker: 'BEFORE THE STAGE', title: '出道前', line: '练功房、书包、吉他和还没被很多人看见的她。', center: -16, W: 6.5, D: 11, H: 3.3, camY: 1.55 },
+  { key: 'early', kicker: '2020 — 2021', title: '第一次站上舞台', line: '灯亮起来的那一刻，她成为 WINTER。', center: -32, W: 12, D: 12, H: 7, camY: 1.8 },
+  { key: 'rise', kicker: '2022 — 2023', title: '音乐', line: '她开始有更多自己的声音。', center: -48, W: 8, D: 10, H: 4.2, camY: 1.55 },
+  { key: 'milestones', kicker: '2024 — 2025', title: '里程碑', line: '一张一张金框，都是她走到的地方。', center: -64, W: 10, D: 12, H: 5.4, camY: 1.65 },
+  { key: 'listening', kicker: 'THE LISTENING ROOM', title: '聆听室', line: '把速度慢下来，听她唱。', center: -80, W: 9, D: 11, H: 3.6, camY: 1.4 },
+  { key: 'finale', kicker: 'THE WISH', title: '2026', line: '她的愿望，也是一间装得下星星的房间。', center: -96, W: 14, D: 12, H: 7, camY: 1.65 },
+  { key: 'now', kicker: 'AND NOW', title: '现在的 WINTER', line: '走到这里，故事还在继续。', center: -112, W: 10, D: 10, H: 5, camY: 1.6, last: true }
+];
+
+function roomShell(g, s, colors, backDoor = true) {
+  const { W, D, H } = s;
+  const wall = mat(colors.wall, 0.8, 0.02);
+  const wall2 = mat(colors.wall2 || colors.wall, 0.8, 0.02);
+  const wains = mat(colors.wains || colors.wall, 0.5, 0.15);
+  const trim = mat(colors.trim || 0x8b6a3c, 0.3, 0.6);
+  const floor = mat(colors.floor || 0x16110d, 0.55, 0.1);
+  const ceil = mat(colors.ceil || 0x08080a, 0.85, 0);
+  box(g, W + 0.2, 0.12, D + 0.2, floor, 0, -0.06, 0);
+  box(g, W + 0.2, 0.12, D + 0.2, ceil, 0, H + 0.06, 0);
+  box(g, 0.16, H, D, wall, -W / 2 - 0.08, H / 2, 0);
+  box(g, 0.16, H, D, wall2, W / 2 + 0.08, H / 2, 0);
+  const dw = 2.3, dh = 2.75;
+  const sideW = (W - dw) / 2;
+  // front wall (behind the camera) with door opening
+  box(g, sideW, H, 0.16, wall, -(dw + sideW) / 2, H / 2, D / 2);
+  box(g, sideW, H, 0.16, wall, (dw + sideW) / 2, H / 2, D / 2);
+  box(g, dw, H - dh, 0.16, wall, 0, dh + (H - dh) / 2, D / 2);
+  if (backDoor) {
+    box(g, sideW, H, 0.16, wall, -(dw + sideW) / 2, H / 2, -D / 2);
+    box(g, sideW, H, 0.16, wall, (dw + sideW) / 2, H / 2, -D / 2);
+    box(g, dw, H - dh, 0.16, wall, 0, dh + (H - dh) / 2, -D / 2);
+  } else {
+    box(g, W, H, 0.16, wall, 0, H / 2, -D / 2);
+  }
+  // baseboard / wainscot bands on side walls
+  if (colors.wains) {
+    box(g, 0.04, 1.25, D - 0.2, wains, -W / 2 + 0.02, 0.72, 0);
+    box(g, 0.04, 1.25, D - 0.2, wains, W / 2 - 0.02, 0.72, 0);
+  }
+  // gold door frames
+  for (const zz of (backDoor ? [-D / 2, D / 2] : [D / 2])) {
+    for (const xx of [-dw / 2 - 0.05, dw / 2 + 0.05]) box(g, 0.08, dh + 0.08, 0.22, trim, xx, dh / 2, zz);
+    box(g, dw + 0.18, 0.08, 0.22, trim, 0, dh + 0.04, zz);
+  }
+  // top corner light strip
+  for (const sx of [-1, 1]) box(g, 0.035, 0.03, D - 0.6, mat(colors.cove || 0xe0ae63, 0.3, 0.2, colors.cove || 0xe0ae63, 2.2), sx * (W / 2 - 0.2), H - 0.22, 0);
+}
+
+function corridor(fromZ, toZ) {
+  const len = fromZ - toZ;
+  if (len <= 0.1) return;
+  const g = new THREE.Group(); scene.add(g);
+  const zc = (fromZ + toZ) / 2;
+  box(g, 3.2, 0.12, len + 0.1, mat(0x110e0b, 0.5, 0.15), 0, -0.06, zc);
+  box(g, 3.2, 0.12, len + 0.1, mat(0x070709, 0.8), 0, 2.85, zc);
+  box(g, 0.12, 2.85, len + 0.1, mat(0x0a090b, 0.65), -1.6, 1.42, zc);
+  box(g, 0.12, 2.85, len + 0.1, mat(0x0a090b, 0.65), 1.6, 1.42, zc);
+  for (const sx of [-1, 1]) box(g, 0.035, 0.035, len - 0.3, mat(0xe0ae63, 0.3, 0.2, 0xe0ae63, 2.0), sx * 1.42, 2.2, zc);
+}
+
+function addFrames(g, list, positions) {
+  list.forEach((url, i) => {
+    const p = positions[i % positions.length];
+    picture(g, url, p.w || 1.0, p.h || 1.25, p.x, p.y, p.z, p.ry || 0);
+  });
+}
+
+function nextRing(g, s) {
+  const ringMat = new THREE.MeshBasicMaterial({ color: 0xffd88f, toneMapped: false });
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.035, 12, 48), ringMat);
+  ring.position.set(0, 1.62, -s.D / 2 + 0.22);
+  g.add(ring);
+  const pulse = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.44, 48), new THREE.MeshBasicMaterial({ color: 0xffedc0, transparent: true, opacity: 0.7, side: THREE.DoubleSide, toneMapped: false }));
+  pulse.position.copy(ring.position); g.add(pulse);
+  const hit = new THREE.Mesh(new THREE.SphereGeometry(0.7, 12, 8), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+  hit.position.copy(ring.position); hit.userData.next = true; g.add(hit);
+  return { ring, pulse, hit };
+}
+
+function pointLight(g, color, intensity, x, y, z, dist = 18) {
+  const l = new THREE.PointLight(color, intensity, dist, 1.6); l.position.set(x, y, z); g.add(l); return l;
+}
+
+function buildStage(s) {
+  const g = new THREE.Group(); g.position.z = s.center; scene.add(g);
+  const key = s.key;
+  if (key === 'childhood') {
+    roomShell(g, s, { wall: 0x9cbdd2, wall2: 0x8fb2c8, wains: 0xf0e9dd, trim: 0xd0aa6a, floor: 0xb9855c, ceil: 0xf4efe5, cove: 0xffe5b3 });
+    // bed
+    box(g, 2.2, 0.45, 1.25, mat(0xf2eadf, 0.85), -2.6, 0.28, -2.2);
+    box(g, 1.2, 0.24, 2.05, mat(0xf2eadf, 0.9), -2.5, 0.62, -2.2, Math.PI / 2);
+    box(g, 1.2, 0.18, 1.45, mat(0x76a9cc, 0.9), -2.5, 0.78, -2.5, Math.PI / 2);
+    box(g, 1.3, 0.15, 0.42, mat(0xffffff, 0.9), -3.0, 0.78, -1.1);
+    box(g, 2.3, 1.0, 0.12, mat(0xc8a46a, 0.65), -3.45, 0.55, -2.2);
+    sph(g, 0.24, mat(0x9b6a3e, 0.95), -2.6, 0.95, -2.8, 1, 0.9, 1);
+    sph(g, 0.16, mat(0x9b6a3e, 0.95), -2.6, 1.2, -2.8, 1, 1.2, 1);
+    // window
+    const sky = new THREE.MeshBasicMaterial({ color: 0xb8d8ee, toneMapped: false });
+    plane(g, 1.8, 2.0, sky, 3.94, 1.75, -1.7, -Math.PI / 2);
+    for (const yy of [-2.78, -.62]) box(g, 0.08, 2.25, 0.1, mat(0xf5f0e6, 0.7), 3.88, 1.75, yy);
+    for (const yy of [-2.4, -.3]) box(g, 0.12, 2.5, 0.35, mat(0x6d9bbd, 0.95), 3.76, 1.7, yy);
+    // toys
+    [[-1.4, .25, -2.4, 0xf4b8c4], [-1.05, .18, -1.7, 0xf0cf76], [-1.7, .18, -1.5, 0x80b7d3]].forEach(([x, y, z, c]) => box(g, .32, .32, .32, mat(c, .8), x, y, z, .3));
+    // frames
+    const positions = [
+      { x: -2.25, y: 2.05, z: -4.86, w: .78, h: .98 }, { x: 2.25, y: 2.05, z: -4.86, w: .78, h: .98 },
+      { x: -3.9, y: 2.0, z: -2.2, ry: Math.PI / 2, w: .8, h: 1.0 }, { x: -3.9, y: 2.0, z: -.4, ry: Math.PI / 2, w: .8, h: 1.0 },
+      { x: -3.9, y: 2.0, z: 1.4, ry: Math.PI / 2, w: .8, h: 1.0 }, { x: 3.9, y: 2.0, z: .6, ry: -Math.PI / 2, w: .8, h: 1.0 },
+      { x: 3.9, y: 2.0, z: 2.2, ry: -Math.PI / 2, w: .8, h: 1.0 }
+    ];
+    addFrames(g, IMG.childhood, positions);
+    sign(g, 'LITTLE WINTER', 2.3, .32, 0, 3.05, -4.9, 0, '#385166', '600 110px Georgia');
+    pointLight(g, 0xffe2b0, 55, -2, 2.9, -2); pointLight(g, 0xfff1d4, 40, 2.6, 2.8, 1); pointLight(g, 0x9fc8ec, 35, 3.4, 2.5, -1.5);
+  } else if (key === 'predebut') {
+    roomShell(g, s, { wall: 0x7e9a83, wall2: 0x718b76, wains: 0x3f2d1d, trim: 0xc19a5b, floor: 0x35261a, ceil: 0xd7d2c1, cove: 0xe9dcc0 });
+    // mirrors + barre on the left
+    for (const zz of [-3.2, -1.4, .4, 2.2]) {
+      plane(g, 1.5, 2.1, new THREE.MeshStandardMaterial({ color: 0xa8c1c8, roughness: .06, metalness: .85 }), -3.17, 1.7, zz, Math.PI / 2);
+    }
+    cyl(g, .045, .045, 6.8, mat(0xd8c19a, .3, .7), -2.94, 1.05, -.3).rotation.x = Math.PI / 2;
+    for (const zz of [-3.4, -.3, 2.8]) cyl(g, .035, .035, 1.05, mat(0xa9aaa6, .3, .7), -2.94, .52, zz);
+    // lockers on right
+    for (const zz of [-3.5, -2.5, -1.5, .5, 1.5, 2.5]) {
+      box(g, .36, 2.35, .86, mat(0x556d78, .55, .35), 3.65, 1.2, zz);
+      box(g, .03, .12, .55, mat(0x1b2226, .3, .3), 3.44, 1.25, zz);
+    }
+    // desk + guitar
+    box(g, 1.7, .1, .8, mat(0x8c6238, .55), 1.7, .8, -2.0); for (const x of [.95, 2.45]) for (const z of [-2.25, -1.75]) box(g, .07, .78, .07, mat(0x5c3e25, .6), x, .38, z);
+    for (let i = 0; i < 3; i++) box(g, .5, .06, .34, mat([0xba4a48, 0x3d6e88, 0xb08a3e][i], .7), 1.35 + i * .3, .88 + i * .06, -2.0, .15);
+    box(g, .18, 1.25, .08, mat(0xc19a5b, .3, .6), -2.1, .95, -2.4, -.25); box(g, .42, .5, .12, mat(0x9d6b3c, .7), -2.02, -.05, -2.4, -.25);
+    const positions = [
+      { x: -2.1, y: 2.05, z: -5.36, w: .78, h: .98 }, { x: 2.1, y: 2.05, z: -5.36, w: .78, h: .98 },
+      { x: -3.15, y: 2.05, z: 1.0, ry: Math.PI / 2, w: .78, h: .98 }, { x: -3.15, y: 2.05, z: 2.6, ry: Math.PI / 2, w: .78, h: .98 },
+      { x: 3.17, y: 2.1, z: .9, ry: -Math.PI / 2, w: .78, h: .98 }
+    ];
+    addFrames(g, IMG.predebut, positions);
+    sign(g, 'BEFORE DEBUT', 2.1, .28, 0, 3.02, -5.4, 0, '#314a39', '600 110px Georgia');
+    pointLight(g, 0xeaf4e8, 50, 0, 2.9, -2); pointLight(g, 0xffe8be, 35, 2.2, 2.6, 2); pointLight(g, 0xb7d8ff, 30, -1.5, 2.5, 1);
+  } else if (key === 'early') {
+    roomShell(g, s, { wall: 0x090c14, wall2: 0x080a11, wains: 0x11141b, trim: 0xb18b4d, floor: 0x08080a, ceil: 0x050507, cove: 0x4a70b8 });
+    // stage + truss
+    box(g, 9.6, .18, 5.8, mat(0x0a0d13, .35, .25), 0, .09, -1.4);
+    for (const x of [-4.2, 4.2]) box(g, .22, 6.4, .22, mat(0x1d222c, .35, .5), x, 3.2, -4.4);
+    box(g, 9.4, .2, .22, mat(0x1a1c23, .3, .5), 0, 5.8, -4.4);
+    for (const x of [-3.0, 0, 3.0]) for (const c of [0x7a2f5c, 0x3e5fb6, 0xbf8d45]) {
+      const l = new THREE.SpotLight(c, 80, 18, Math.PI / 8, .35, 1.4); l.position.set(x, 5.4, -4); l.target.position.set(0, 1.2, -1.2); g.add(l); g.add(l.target);
+    }
+    // big screen
+    picture(g, 'assets/img/hero-winter.webp', 3.1, 3.9, -3.0, 2.1, -5.88, 0);
+    // frames
+    const positions = [{ x: 3.0, y: 2.1, z: -5.86, w: 1.05, h: 1.3 }, { x: 4.9, y: 2.1, z: -1.6, ry: -Math.PI / 2, w: 1.0, h: 1.25 }, { x: 4.9, y: 2.1, z: .7, ry: -Math.PI / 2, w: 1.0, h: 1.25 }, { x: -4.9, y: 2.1, z: 1.6, ry: Math.PI / 2, w: 1.0, h: 1.25 }];
+    addFrames(g, IMG.early, positions);
+    // mic + light beams
+    cyl(g, .03, .03, 1.55, mat(0xc8c8c8, .2, .9), 0, .78, -1.8); sph(g, .09, mat(0x222328, .3, .6), 0, 1.62, -1.8); cyl(g, .22, .22, .04, mat(0x1b1b1f, .2, .8), 0, .02, -1.8);
+    pointLight(g, 0x6d7dbc, 50, 0, 5.0, 1); pointLight(g, 0xb54a7c, 45, -3.4, 3.2, -2); pointLight(g, 0x4a79c8, 45, 3.4, 3.2, -2);
+  } else if (key === 'rise') {
+    roomShell(g, s, { wall: 0x261735, wall2: 0x21132e, wains: 0x1b1026, trim: 0xbb965d, floor: 0x1b1026, ceil: 0x0b0810, cove: 0x9767d0 });
+    // acoustic panels on side walls
+    for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) box(g, .07, .65, .82, mat(0x301f43, .9), sx * 3.82, 1.25 + j * .9, -2.4 + i * 1.65);
+    // speakers
+    for (const sx of [-1, 1]) { box(g, .62, 1.3, .55, mat(0x09080c, .35, .35), sx * 2.8, .68, -2.2); cyl(g, .2, .2, .03, mat(0x22212a, .3, .5), sx * 2.8, .8, -2.5, 24).rotation.x = Math.PI / 2; cyl(g, .14, .14, .03, mat(0x22212a, .3, .5), sx * 2.8, .42, -2.5, 24).rotation.x = Math.PI / 2; }
+    // console
+    box(g, 2.2, .65, .85, mat(0x111019, .4, .35), 0, .45, -3.3); box(g, 2.3, .07, .95, mat(0x3c2a45, .3, .45), 0, .82, -3.3);
+    for (let i = 0; i < 9; i++) sph(g, .05, mat([0xe4b064, 0xe36c8e, 0x7f9ce7][i % 3], .2, .2, [0xe4b064, 0xe36c8e, 0x7f9ce7][i % 3], 1.5), -.86 + i * .215, .9, -3.12);
+    sign(g, 'STAGE', 1.8, .35, 0, 3.25, -4.88, 0, '#e1b979', '600 130px Georgia');
+    const positions = [{ x: -2.1, y: 2.0, z: -4.86, w: .78, h: .98 }, { x: 2.1, y: 2.0, z: -4.86, w: .78, h: .98 }, { x: -3.9, y: 2.0, z: -1.2, ry: Math.PI / 2, w: .78, h: .98 }, { x: -3.9, y: 2.0, z: .8, ry: Math.PI / 2, w: .78, h: .98 }, { x: 3.9, y: 2.0, z: -.7, ry: -Math.PI / 2, w: .78, h: .98 }];
+    addFrames(g, IMG.rise, positions);
+    pointLight(g, 0xc391ff, 55, 0, 3.2, 0); pointLight(g, 0xf1c071, 35, -2.3, 2.5, 1.4); pointLight(g, 0x8f6dff, 35, 2.3, 2.5, 1.4);
+  } else if (key === 'milestones') {
+    roomShell(g, s, { wall: 0x0b0a08, wall2: 0x0c0a08, wains: 0x21170e, trim: 0xd0a960, floor: 0x18120c, ceil: 0x070706, cove: 0xf0bf6a });
+    box(g, 8.7, .02, 9.8, new THREE.MeshStandardMaterial({ color: 0x0b0b0f, roughness: .18, metalness: .6 }), 0, .012, 0);
+    for (const z of [-3.8, 0, 3.8]) for (const x of [-3.7, 3.7]) { cyl(g, .18, .18, 4.3, gold, x, 2.15, z); cyl(g, .28, .28, .16, mat(0x0c0b0c, .3, .4), x, .08, z); }
+    const positions = [{ x: -2.1, y: 2.15, z: -5.86, w: .92, h: 1.15 }, { x: 2.1, y: 2.15, z: -5.86, w: .92, h: 1.15 }, { x: -4.86, y: 2.15, z: -1.1, ry: Math.PI / 2, w: .92, h: 1.15 }, { x: -4.86, y: 2.15, z: 1.0, ry: Math.PI / 2, w: .92, h: 1.15 }, { x: 4.86, y: 2.15, z: -.1, ry: -Math.PI / 2, w: .92, h: 1.15 }];
+    addFrames(g, IMG.milestones, positions);
+    sign(g, '2024 — 2025', 2.7, .3, 0, 3.6, -5.9, 0, '#d7b477', '600 120px Georgia');
+    pointLight(g, 0xffdf99, 65, 0, 4.4, 0); pointLight(g, 0xffcb7a, 35, -3, 2.8, -2); pointLight(g, 0xffcb7a, 35, 3, 2.8, -2);
+  } else if (key === 'listening') {
+    roomShell(g, s, { wall: 0x101b2a, wall2: 0x0d1623, wains: 0x0c1320, trim: 0xae8b54, floor: 0x0c1520, ceil: 0x06090f, cove: 0x6b92d6 });
+    box(g, 3.2, .42, 1.1, mat(0x1c3349, .88), -1.7, .44, -2.2); box(g, 3.2, .8, .25, mat(0x1c3349, .9), -1.7, .9, -2.72);
+    for (const x of [-2.9, -.5]) box(g, .22, .6, 1.05, mat(0x1c3349, .88), x, .65, -2.2);
+    for (const x of [-2.5, -.7]) box(g, .8, .25, .72, mat(0x2c4a64, .9), x, .68, -2.2);
+    box(g, 2.0, .72, .65, mat(0x161b23, .4, .25), 2.3, .38, -1.7); box(g, 2.1, .07, .76, mat(0x6d5637, .35, .5), 2.3, .78, -1.7);
+    cyl(g, .35, .35, .04, mat(0x060607, .25, .4), 2.1, .84, -1.7); cyl(g, .12, .12, .045, mat(0x8aa6bb, .4, .3), 2.1, .86, -1.7);
+    for (const x of [-2.2, 0, 2.2]) picture(g, IMG.listening[Math.round((x + 2.2) / 2.2)], 1.35, 1.35, x, 2.35, -5.36, 0);
+    pointLight(g, 0xa9c5ff, 55, 0, 3.0, 0); pointLight(g, 0xffd28c, 35, 1.8, 2.2, 0); pointLight(g, 0x7b9fff, 30, -2.2, 2.1, -1);
+  } else if (key === 'finale') {
+    roomShell(g, s, { wall: 0x0d0a1c, wall2: 0x0b0817, wains: 0x151027, trim: 0xc49d58, floor: 0x0b0918, ceil: 0x05040c, cove: 0x9d83e6 });
+    // star field (Points)
+    const starGeo = new THREE.BufferGeometry(); const arr = [];
+    for (let i = 0; i < 900; i++) {
+      const a = Math.random() * Math.PI * 2, r = Math.random() * 9, y = 2.2 + Math.random() * 4.6;
+      arr.push(Math.cos(a) * r, y, Math.sin(a) * r * .7);
+    }
+    starGeo.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3));
+    const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xf6e4b2, size: .045, transparent: true, opacity: .95, toneMapped: false })); g.add(stars);
+    sph(g, .8, mat(0xe8dcc0, .8, 0, 0xe8dcc0, .7), -3.6, 4.7, -4.5);
+    picture(g, IMG.finale[0], 2.7, 3.4, 0, 2.4, -5.86, 0);
+    sign(g, 'THE WISH', 2.6, .36, 0, 4.75, -5.9, 0, '#e2c48e', '600 120px Georgia');
+    for (const [x, y, z] of [[-4.5, 2.3, -3.2], [4.2, 3.1, -2.4], [-3.8, 1.8, 1.2], [3.6, 2.0, 1.3]]) sph(g, .16, mat(0xffdd9b, .4, .2, 0xffc874, 2.8), x, y, z);
+    pointLight(g, 0x9a86ff, 65, 0, 4.0, 0); pointLight(g, 0xffd48c, 45, -3.5, 2.5, -2); pointLight(g, 0x9f85ff, 40, 3.3, 2.5, -2);
+  } else {
+    roomShell(g, s, { wall: 0xdfe9f1, wall2: 0xd3e0e9, wains: 0xffffff, trim: 0xc4a46d, floor: 0xc5d6df, ceil: 0xffffff, cove: 0xffffff }, false);
+    // snow points
+    const sg = new THREE.BufferGeometry(); const a = [];
+    for (let i = 0; i < 500; i++) a.push((Math.random() - .5) * 11, Math.random() * 5, (Math.random() - .5) * 9);
+    sg.setAttribute('position', new THREE.Float32BufferAttribute(a, 3));
+    g.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffffff, size: .025, transparent: true, opacity: .75, toneMapped: false })));
+    picture(g, IMG.now[0], 2.2, 2.7, -2.3, 2.0, -4.86, 0); picture(g, IMG.now[1], 1.4, 1.7, 2.7, 2.0, -4.86, 0); picture(g, IMG.now[2], 1.5, 1.0, .4, 3.1, -4.86, 0);
+    sign(g, 'WINTER', 3.4, .6, 0, 4.2, -4.86, 0, '#846432', '600 150px Georgia');
+    box(g, 5.8, .02, 3.2, mat(0xf6f8f9, .9), 0, .012, 0);
+    pointLight(g, 0xffffff, 80, 0, 4, 0); pointLight(g, 0xb6d4ef, 50, -3, 3, -1); pointLight(g, 0xffe0ae, 40, 3, 3, 1);
+  }
+  let ring = null;
+  if (!s.last) ring = nextRing(g, s);
+  return { group: g, ring };
+}
+
+const stageObjs = STAGES.map(buildStage);
+for (let i = 0; i < STAGES.length - 1; i++) {
+  const a = STAGES[i], b = STAGES[i + 1];
+  corridor(a.center - a.D / 2, b.center + b.D / 2);
+}
+
+// progress
+STAGES.forEach((s, i) => {
+  if (i) { const iEl = document.createElement('i'); progressEl.appendChild(iEl); }
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = ['小时候', '出道前', '2020', '2022', '2024', '聆听', '2026', '现在'][i]; b.dataset.index = i; progressEl.appendChild(b);
+});
+
+let stage = 0, entered = false, moving = false;
+let lookYaw = 0, lookPitch = 0, dragging = false, dragged = false, lastX = 0, lastY = 0;
+let moveStart = 0, moveFrom = 0, moveTo = 0, moveYFrom = 1.6, moveYTo = 1.6;
+let currentRing = null;
+
+function stopPosition(i) { const s = STAGES[i]; return { x: 0, y: s.camY, z: s.center + 2.25 }; }
+function setStageCamera(i) {
+  const p = stopPosition(i); camera.position.set(p.x, p.y, p.z); lookYaw = 0; lookPitch = 0;
+  camera.rotation.set(0, 0, 0, 'YXZ');
+}
+function updateUI() {
+  const s = STAGES[stage];
+  kickerEl.textContent = s.kicker; titleEl.textContent = s.title; lineEl.textContent = s.line;
+  [...progressEl.querySelectorAll('button')].forEach((b, i) => { b.classList.toggle('is-active', i === stage); b.classList.toggle('is-past', i < stage); });
+  currentRing = stageObjs[stage].ring;
+  nextBtn.classList.toggle('is-hidden', !!s.last);
+  nextHint.textContent = s.last ? '走到现在了 · 故事还在继续' : '点击发光门点 · 继续往前走';
+  chapterEl.classList.remove('is-show'); requestAnimationFrame(() => chapterEl.classList.add('is-show'));
+}
+function advance() {
+  if (!entered || moving) return;
+  if (STAGES[stage].last) {
+    stage = 0; moving = false; setStageCamera(0); updateUI(); return;
+  }
+  moving = true; nextBtn.classList.add('is-hidden');
+  moveFrom = camera.position.z; moveTo = stopPosition(stage + 1).z; moveYFrom = camera.position.y; moveYTo = STAGES[stage + 1].camY; moveStart = performance.now();
+}
+function finishMove() {
+  moving = false; stage += 1; setStageCamera(stage); updateUI();
+}
+function render() {
+  requestAnimationFrame(render);
+  const now = performance.now();
+  if (moving) {
+    const t = Math.min(1, (now - moveStart) / 3600);
+    const e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    camera.position.z = moveFrom + (moveTo - moveFrom) * e;
+    camera.position.y = moveYFrom + (moveYTo - moveYFrom) * e + Math.sin(e * Math.PI) * .04;
+    camera.position.x = 0;
+    lookYaw *= (1 - Math.min(1, t * 2)); lookPitch *= (1 - Math.min(1, t * 2));
+    camera.rotation.set(lookPitch, lookYaw, 0, 'YXZ');
+    if (t >= 1) finishMove();
+  } else {
+    const t = now * 0.001;
+    const idleYaw = Math.sin(t * 0.45) * 0.018, idlePitch = Math.sin(t * 0.32) * 0.008;
+    camera.rotation.set(lookPitch + idlePitch, lookYaw + idleYaw, 0, 'YXZ');
+    const ring = currentRing;
+    if (ring) { const s = 1 + Math.sin(t * 2.2) * 0.06; ring.ring.scale.setScalar(s); ring.pulse.scale.setScalar(1 + (Math.sin(t * 1.7) + 1) * 0.18); ring.pulse.material.opacity = .25 + (Math.sin(t * 1.7) + 1) * .2; }
+  }
+  renderer.render(scene, camera);
+}
+
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+
+function onDown(e) {
+  if (!entered) return;
+  if (e.target !== canvas) return;
+  dragging = true; dragged = false; lastX = e.clientX; lastY = e.clientY; canvas.classList.add('is-dragging');
+}
+function onMove(e) {
+  if (!dragging) return;
+  const dx = e.clientX - lastX, dy = e.clientY - lastY; lastX = e.clientX; lastY = e.clientY;
+  if (Math.abs(dx) + Math.abs(dy) > 1) dragged = true;
+  lookYaw = Math.max(-1.6, Math.min(1.6, lookYaw + dx * 0.0022));
+  lookPitch = Math.max(-.55, Math.min(.55, lookPitch + dy * 0.0018));
+}
+function onUp(e) {
+  if (!dragging) return; dragging = false; canvas.classList.remove('is-dragging');
+  if (dragged) return;
+  if (moving || !currentRing) return;
+  const rect = canvas.getBoundingClientRect(); const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1, ny = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+  const ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2(nx, ny), camera);
+  if (ray.intersectObject(currentRing.hit, false).length) advance();
+}
+canvas.addEventListener('pointerdown', onDown); window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp);
+nextBtn.addEventListener('click', advance);
+
+setStageCamera(0); updateUI(); resize(); renderer.render(scene, camera);
+setTimeout(() => { loader.classList.add('is-hidden'); enterBtn.disabled = false; }, 500);
+enterBtn.addEventListener('click', () => { entered = true; gate.classList.add('is-hidden'); setStageCamera(0); updateUI(); });
+
+render();
