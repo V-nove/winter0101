@@ -35,15 +35,25 @@ const playerClose = document.getElementById('museumPlayerClose');
 const audio = document.getElementById('museumAudio');
 
 const ROOMS = {
-  hall: { label: 'WINTER 现在 — 主楼梯厅', yaw: 0, pitch: 0.02, hint: '她现在的样子 · 转动找两侧门：WINTER 小时候 / WINTER 出道前' },
-  drawing: { label: 'WINTER 小时候', yaw: 0, pitch: 0.02, hint: '她小时候的房间：小床、玩偶、玩具、书桌、书包和童年照 · 点画框或视频' },
-  library: { label: 'WINTER 出道前', yaw: 0, pitch: 0.02, hint: '出道前的学生房：吉他、学校书桌、耳机、信和她小时候的照片 · 点画框或视频' }
+  hall: { label: 'WINTER 现在 — 主楼梯厅', yaw: 0, pitch: 0.02, hint: '转动找门：WINTER 小时候 / WINTER 出道前 / 2020—2021 / 2022—2023；楼梯上是 2024—2025' },
+  drawing: { label: 'WINTER 小时候', yaw: 0, pitch: 0.02, hint: '她小时候的房间：小床、玩偶、玩具、书桌、书包和童年照 · 转身点门回现在' },
+  library: { label: 'WINTER 出道前', yaw: 0, pitch: 0.02, hint: '出道前的学生房：书桌、书架、吉他、耳机、信和出道前照片 · 转身点门回现在' },
+  early: { label: '2020—2021', yaw: 0, pitch: 0.02, hint: '第一次站上舞台：试衣镜、服装架、麦克风和 BLACK MAMBA / NEXT LEVEL · 点门回现在' },
+  rise: { label: '2022—2023', yaw: 0, pitch: 0.02, hint: '音乐室：吉他、麦克风、音箱和 STAGE 灯 · 点门回现在' },
+  landing: { label: '2024—2025 — 二楼平台', yaw: 0, pitch: 0.02, hint: '二楼平台：花、礼物、楼梯栏杆和 2024—2025 的照片 · 点门去聆听室或 2026' },
+  listening: { label: '聆听室', yaw: 0, pitch: 0.02, hint: 'SPARK / BLUE / SADDLE UP：沙发、唱片机、耳机和唱片 · 点门回二楼平台' },
+  finale: { label: '2026', yaw: 0, pitch: 0.02, hint: '星室：星星、月亮、0101 和 2026 的愿望 · 点门回二楼平台' }
 };
 
 const PANO_SOURCES = {
-  hall: { desktop: 'assets/img/house-tour/hall-clean.webp?v=4', mobile: 'assets/img/house-tour/mobile/hall-clean.webp?v=4' },
-  drawing: { desktop: 'assets/img/house-tour/drawing-clean.webp?v=4', mobile: 'assets/img/house-tour/mobile/drawing-clean.webp?v=4' },
-  library: { desktop: 'assets/img/house-tour/library-clean.webp?v=4', mobile: 'assets/img/house-tour/mobile/library-clean.webp?v=4' }
+  hall: { desktop: 'assets/img/house-tour/hall-clean.webp?v=6', mobile: 'assets/img/house-tour/mobile/hall-clean.webp?v=6' },
+  drawing: { desktop: 'assets/img/house-tour/drawing-clean.webp?v=6', mobile: 'assets/img/house-tour/mobile/drawing-clean.webp?v=6' },
+  library: { desktop: 'assets/img/house-tour/library-clean.webp?v=6', mobile: 'assets/img/house-tour/mobile/library-clean.webp?v=6' },
+  early: { desktop: 'assets/img/house-tour/early-clean.webp?v=6', mobile: 'assets/img/house-tour/mobile/early-clean.webp?v=6' },
+  rise: { desktop: 'assets/img/house-tour/rise-clean.webp?v=6', mobile: 'assets/img/house-tour/mobile/rise-clean.webp?v=6' },
+  landing: { desktop: 'assets/img/house-tour/landing-clean.webp?v=6', mobile: 'assets/img/house-tour/mobile/landing-clean.webp?v=6' },
+  listening: { desktop: 'assets/img/house-tour/listening-clean.webp?v=6', mobile: 'assets/img/house-tour/mobile/listening-clean.webp?v=6' },
+  finale: { desktop: 'assets/img/house-tour/finale-clean.webp?v=6', mobile: 'assets/img/house-tour/mobile/finale-clean.webp?v=6' }
 };
 const USE_MOBILE_PANO = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 820;
 
