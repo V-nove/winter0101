@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>THE WINTER HOUSE · 0101 新房子第一段</title>
+  <title>THE WINTER ARCHIVE · 0101 虚拟展馆</title>
   <meta name="description" content="WINTER（金旼炡）0101 虚拟展馆：八个展厅，从童年、出道前，到 2026 的愿望。拖动环视，点击作品。">
   <meta name="theme-color" content="#03060b">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -29,7 +29,7 @@
     <header class="museum-hud" id="museumHud" aria-hidden="true">
       <a class="museum-brand" href="index.html" aria-label="返回 WINTER 0101 生日站">
         <span class="museum-brand__name">WINTER</span>
-        <span class="museum-brand__sub">0101 · THE HOUSE</span>
+        <span class="museum-brand__sub">0101 · THE ARCHIVE</span>
       </a>
 
       <div class="museum-tools">
@@ -40,14 +40,47 @@
       </div>
     </header>
 
-    <div class="museum-strip-hint" id="museumHint" aria-hidden="true">点击门或画框 · 镜头会先推近</div>
-    <div id="museumRoomLabel" class="museum-strip-hint" style="bottom:6.4rem;letter-spacing:.18em;color:#c9a15a"></div>
+    <div class="museum-strip-hint" id="museumHint" aria-hidden="true">点击画框或视频 · 镜头会先推近</div>
+    <nav class="museum-strip" id="museumStrip" aria-label="展厅切换" aria-hidden="true">
+      <button class="museum-room is-active" type="button" data-room="entrance" aria-pressed="true">
+        <span class="museum-room__thumb"><img src="assets/img/pano/thumbs/entrance.webp" alt="" loading="lazy"></span>
+        <span class="museum-room__meta"><span class="museum-room__num">01</span><span class="museum-room__cn">序厅</span></span>
+      </button>
+      <button class="museum-room" type="button" data-room="childhood" aria-pressed="false">
+        <span class="museum-room__thumb"><img src="assets/img/pano/thumbs/childhood.webp" alt="" loading="lazy"></span>
+        <span class="museum-room__meta"><span class="museum-room__num">02</span><span class="museum-room__cn">童年</span></span>
+      </button>
+      <button class="museum-room" type="button" data-room="predebut" aria-pressed="false">
+        <span class="museum-room__thumb"><img src="assets/img/pano/thumbs/predebut.webp" alt="" loading="lazy"></span>
+        <span class="museum-room__meta"><span class="museum-room__num">03</span><span class="museum-room__cn">出道前</span></span>
+      </button>
+      <button class="museum-room" type="button" data-room="early" aria-pressed="false">
+        <span class="museum-room__thumb"><img src="assets/img/pano/thumbs/early.webp" alt="" loading="lazy"></span>
+        <span class="museum-room__meta"><span class="museum-room__num">04</span><span class="museum-room__cn">2020–21</span></span>
+      </button>
+      <button class="museum-room" type="button" data-room="rise" aria-pressed="false">
+        <span class="museum-room__thumb"><img src="assets/img/pano/thumbs/rise.webp" alt="" loading="lazy"></span>
+        <span class="museum-room__meta"><span class="museum-room__num">05</span><span class="museum-room__cn">2022–23</span></span>
+      </button>
+      <button class="museum-room" type="button" data-room="milestones" aria-pressed="false">
+        <span class="museum-room__thumb"><img src="assets/img/pano/thumbs/milestones.webp" alt="" loading="lazy"></span>
+        <span class="museum-room__meta"><span class="museum-room__num">06</span><span class="museum-room__cn">2024–25</span></span>
+      </button>
+      <button class="museum-room" type="button" data-room="listening" aria-pressed="false">
+        <span class="museum-room__thumb"><img src="assets/img/pano/thumbs/listening.webp" alt="" loading="lazy"></span>
+        <span class="museum-room__meta"><span class="museum-room__num">07</span><span class="museum-room__cn">聆听室</span></span>
+      </button>
+      <button class="museum-room" type="button" data-room="finale" aria-pressed="false">
+        <span class="museum-room__thumb"><img src="assets/img/pano/thumbs/finale.webp" alt="" loading="lazy"></span>
+        <span class="museum-room__meta"><span class="museum-room__num">08</span><span class="museum-room__cn">2026</span></span>
+      </button>
+    </nav>
 
     <section class="museum-gate" id="museumGate" aria-labelledby="museumGateTitle">
       <div class="museum-gate__inner">
-        <p class="museum-gate__eyebrow">WINTER · 0101 — THE HOUSE</p>
-        <h1 class="museum-gate__title" id="museumGateTitle">THE <em>WINTER</em><br>HOUSE</h1>
-        <p class="museum-gate__desc">新房子第一段：门厅 → 主楼梯厅 → 客厅 / 图书室。<br>先点门，镜头推近并穿过门进入下一间；不是直接跳房间。每间房的墙、楼梯、门和展挂都不一样。</p>
+        <p class="museum-gate__eyebrow">WINTER · 0101 — VIRTUAL EXHIBITION</p>
+        <h1 class="museum-gate__title" id="museumGateTitle">THE <em>WINTER</em><br>ARCHIVE</h1>
+        <p class="museum-gate__desc">八个展厅：序厅、童年、出道前、2020—2021、2022—2023、2024—2025、聆听室、2026。<br>从她小时候，走到每一个站上舞台的时代；点击画框或视频，停留更久一点。</p>
         <div class="museum-gate__actions">
           <button class="museum-btn museum-btn--primary" id="museumEnter" type="button" disabled>
             <span>进入展馆</span>
@@ -55,7 +88,7 @@
           </button>
           <a class="museum-gate__backlink" href="index.html">先回生日站</a>
         </div>
-        <p class="museum-gate__note">建议横屏 · 点击右上角可全屏 · 第一段结构测试</p>
+        <p class="museum-gate__note">建议横屏 · 点击右上角可全屏 · 空间背景 Poly Haven（CC0）</p>
       </div>
       <div class="museum-gate__side" aria-hidden="true">
         <span>KIM MINJEONG</span>
@@ -107,6 +140,6 @@
     <p class="museum-noscript">这个虚拟展馆需要启用 JavaScript 与 WebGL。</p>
   </noscript>
 
-  <script type="module" src="house.js?v=2"></script>
+  <script type="module" src="museum.js?v=23"></script>
 </body>
 </html>
