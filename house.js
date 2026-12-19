@@ -35,11 +35,15 @@ const playerClose = document.getElementById('museumPlayerClose');
 const audio = document.getElementById('museumAudio');
 
 const ROOMS = {
-  drawing: { label: 'DRAWING ROOM — 客厅', yaw: 0, pitch: 0.02, hint: '拖动环视 · 点画框或视频' }
+  hall: { label: 'MAIN STAIR HALL — 主楼梯厅', yaw: 0, pitch: 0.02, hint: '拖动画面找两侧门 · 点客厅或图书室的门' },
+  drawing: { label: 'DRAWING ROOM — 客厅', yaw: 0, pitch: 0.02, hint: '点画框或视频 · 转身点门回主楼梯厅' },
+  library: { label: 'LIBRARY — 图书室', yaw: 0, pitch: 0.02, hint: '点画框或视频 · 转身点门回主楼梯厅' }
 };
 
 const PANO_SOURCES = {
-  drawing: { desktop: 'assets/img/house-tour/drawing-clean.webp?v=1', mobile: 'assets/img/house-tour/mobile/drawing-clean.webp?v=1' }
+  hall: { desktop: 'assets/img/house-tour/hall-clean.webp?v=1', mobile: 'assets/img/house-tour/mobile/hall-clean.webp?v=1' },
+  drawing: { desktop: 'assets/img/house-tour/drawing-clean.webp?v=1', mobile: 'assets/img/house-tour/mobile/drawing-clean.webp?v=1' },
+  library: { desktop: 'assets/img/house-tour/library-clean.webp?v=1', mobile: 'assets/img/house-tour/mobile/library-clean.webp?v=1' }
 };
 const USE_MOBILE_PANO = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 820;
 
@@ -55,7 +59,7 @@ let camera = null;
 let currentTexture = null;
 let hotspots = {};
 let hotspotElements = [];
-let currentRoom = 'drawing';
+let currentRoom = 'hall';
 let entered = false;
 let transitioning = false;
 let dragging = false;
@@ -544,11 +548,11 @@ async function boot() {
   camera.rotation.order = 'YXZ';
 
   await loadHotspots();
-  currentTexture = await loadPano('drawing');
+  currentTexture = await loadPano('hall');
   scene.background = currentTexture;
-  resetCamera('drawing');
+  resetCamera('hall');
   updateRoomUI();
-  setHotspots('drawing');
+  setHotspots('hall');
   ready = true;
   if (loader) loader.classList.add('is-hidden');
   if (enterBtn) enterBtn.disabled = false;
