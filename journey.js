@@ -22,22 +22,24 @@ const modalVideo = document.getElementById('journeyModalVideo');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.12;
+renderer.toneMappingExposure = 1.04;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x030305);
-scene.fog = new THREE.FogExp2(0x030305, 0.011);
+scene.fog = new THREE.FogExp2(0x030305, 0.013);
 
 const camera = new THREE.PerspectiveCamera(62, 1, 0.05, 190);
 camera.rotation.order = 'YXZ';
-const ambient = new THREE.AmbientLight(0x4b4b5a, 0.9);
+const ambient = new THREE.AmbientLight(0x4b4b5a, 0.48);
 scene.add(ambient);
-const hemi = new THREE.HemisphereLight(0x8f9bb8, 0x1a120d, 0.55);
+const hemi = new THREE.HemisphereLight(0x8f9bb8, 0x1a120d, 0.30);
 scene.add(hemi);
 
+const haloTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); const gr = x.createRadialGradient(64,64,0,64,64,64); gr.addColorStop(0,'rgba(255,255,255,.7)'); gr.addColorStop(.25,'rgba(255,255,255,.28)'); gr.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0,0,128,128); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+function halo(g, color, x, y, z, size = 1.4, opacity = .3) { const sm = new THREE.SpriteMaterial({ map: haloTex, color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }); const sp = new THREE.Sprite(sm); sp.position.set(x, y, z); sp.scale.set(size, size, 1); g.add(sp); return sp; }
 const textureLoader = new THREE.TextureLoader();
 const texCache = new Map();
 function tex(url) {
@@ -278,6 +280,8 @@ function roomShell(g, s, colors, backDoor = true) {
   }
   box(g, W - 0.2, 0.18, 0.08, baseM, 0, 0.09, -D / 2 + 0.04);
   box(g, W - 0.2, 0.10, 0.10, baseM, 0, H - 0.10, -D / 2 + 0.08);
+  // slim wall battens for depth
+  for (const sx of [-1, 1]) for (let zz = -D / 2 + .9; zz < D / 2 - .4; zz += 1.55) box(g, 0.028, H - 1.75, 0.045, baseM, sx * (W / 2 - 0.035), 1.55 + (H - 1.75) / 2, zz);
   const rcol = RUGS[s.key] || ['#2b1c14', '#c7a267'];
   const rw = Math.min(W * .58, 4.9), rd = Math.min(D * .48, 3.4);
   box(g, rw, 0.014, rd, rugMat(rcol[0], rcol[1]), 0, 0.016, -0.5);
@@ -322,7 +326,8 @@ function nextRing(g, s) {
 }
 
 function pointLight(g, color, intensity, x, y, z, dist = 18) {
-  const l = new THREE.PointLight(color, intensity, dist, 1.6); l.position.set(x, y, z); g.add(l); return l;
+  const l = new THREE.PointLight(color, intensity, dist, 1.6); l.position.set(x, y, z); g.add(l);
+  halo(g, color, x, y, z, 1.2, .22); return l;
 }
 
 function buildStage(s) {
