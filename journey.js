@@ -340,14 +340,24 @@ function addProp(g, name, x, y, z, scale = 1, ry = 0, rx = 0, rz = 0) {
   o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); g.add(o); return o;
 }
 
+function addPH(g, name, x, y, z, opts = {}) {
+  const src = PH_TEMPLATES[name]; if (!src) return null;
+  const clone = src.clone(true); clone.rotation.y = opts.ry || 0; clone.rotation.z = opts.rz || 0; clone.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(clone); const size = box.getSize(new THREE.Vector3()); const center = box.getCenter(new THREE.Vector3());
+  const scale = opts.height ? opts.height / size.y : opts.width ? opts.width / size.x : (opts.scale || 1);
+  clone.position.x -= center.x; clone.position.z -= center.z; clone.position.y -= box.min.y;
+  clone.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+  const root = new THREE.Group(); root.add(clone); root.scale.setScalar(scale); root.position.set(x, y, z); g.add(root); return root;
+}
+
 function buildStage(s) {
   const g = new THREE.Group(); g.position.z = s.center; scene.add(g);
   const key = s.key;
   if (key === 'childhood') {
     roomShell(g, s, { wall: 0x9cbdd2, wall2: 0x8fb2c8, wains: 0xf0e9dd, trim: 0xd0aa6a, floor: 0xb9855c, ceil: 0xf4efe5, cove: 0xffe5b3 });
     // bed
-    addProp(g, 'Bed', -2.6, 0, -2.2, 1.0);
-    addProp(g, 'Teddy', -2.95, .74, -2.3, .62, .16);
+    addPH(g, 'Bed', -2.6, 0, -2.2, { width: 2.16 }) || addProp(g, 'Bed', -2.6, 0, -2.2, 1.0);
+    addPH(g, 'Teddy', -2.95, .74, -2.3, { height: .60, ry: .16 }) || addProp(g, 'Teddy', -2.95, .74, -2.3, .62, .16);
     // window
     const sky = new THREE.MeshBasicMaterial({ color: 0xb8d8ee, toneMapped: false });
     plane(g, 1.8, 2.0, sky, 3.94, 1.75, -1.7, -Math.PI / 2);
@@ -368,7 +378,7 @@ function buildStage(s) {
     // string lights, bedside lamp and clouds outside the window
     for (let i = 0; i < 15; i++) sph(g, .028, mat(0xffdf9b, .3, .2, 0xffc97a, 2.2), -3.3 + i * .46, 3.18 - Math.sin(i * .55) * .08, -4.82);
     box(g, .52, .5, .45, mat(0xe8d8c1, .8), -3.22, .25, -1.12);
-    addProp(g, 'TableLamp', -3.22, .50, -1.12, .62);
+    addPH(g, 'TableLamp', -3.22, .50, -1.12, { height: .44 }) || addProp(g, 'TableLamp', -3.22, .50, -1.12, .62);
     pointLight(g, 0xffe2b0, 55, -2, 2.9, -2); pointLight(g, 0xfff1d4, 40, 2.6, 2.8, 1); pointLight(g, 0x9fc8ec, 35, 3.4, 2.5, -1.5);
   } else if (key === 'predebut') {
     roomShell(g, s, { wall: 0x7e9a83, wall2: 0x718b76, wains: 0x3f2d1d, trim: 0xc19a5b, floor: 0x35261a, ceil: 0xd7d2c1, cove: 0xe9dcc0 });
@@ -386,8 +396,8 @@ function buildStage(s) {
       box(g, .03, .12, .55, mat(0x1b2226, .3, .3), 3.44, 1.25, zz);
     }
     // desk + guitar
-    addProp(g, 'Desk', 1.7, 0, -2.0, 1.0);
-    addProp(g, 'Guitar', -2.95, .01, -2.2, .95, .18, 0, -.08);
+    addPH(g, 'Desk', 1.7, 0, -2.0, { width: 1.75 }) || addProp(g, 'Desk', 1.7, 0, -2.0, 1.0);
+    addPH(g, 'Guitar', -2.95, .01, -2.2, { height: 1.0, ry: .18, rz: -.08 }) || addProp(g, 'Guitar', -2.95, .01, -2.2, .95, .18, 0, -.08);
     const positions = [
       { x: -2.1, y: 2.05, z: -5.36, w: .78, h: .98 }, { x: 2.1, y: 2.05, z: -5.36, w: .78, h: .98 },
       { x: -3.15, y: 2.05, z: 1.0, ry: Math.PI / 2, w: .78, h: .98 }, { x: -3.15, y: 2.05, z: 2.6, ry: Math.PI / 2, w: .78, h: .98 },
@@ -397,7 +407,7 @@ function buildStage(s) {
     addFrames(g, IMG.predebut.slice(1), positions.slice(1));
     // school bag, a chair and ceiling track lights
     box(g, .5, .62, .24, mat(0x3c5878, .8), 1.62, .34, -1.35, -.2); box(g, .46, .14, .3, mat(0x2d4054, .8), 1.62, .68, -1.35, -.2);
-    addProp(g, 'Chair', 1.0, 0, -1.0, .96);
+    addPH(g, 'Chair', 1.0, 0, -1.0, { height: 1.02 }) || addProp(g, 'Chair', 1.0, 0, -1.0, .96);
     for (let i = 0; i < 4; i++) { box(g, .06, .06, .75, mat(0xf0e3c1, .4, .2, 0xffd9a0, 1.4), -1.2 + i * .8, 3.02, -.8); }
     pointLight(g, 0xeaf4e8, 50, 0, 2.9, -2); pointLight(g, 0xffe8be, 35, 2.2, 2.6, 2); pointLight(g, 0xb7d8ff, 30, -1.5, 2.5, 1);
   } else if (key === 'early') {
@@ -454,9 +464,9 @@ function buildStage(s) {
     pointLight(g, 0xffdf99, 65, 0, 4.4, 0); pointLight(g, 0xffcb7a, 35, -3, 2.8, -2); pointLight(g, 0xffcb7a, 35, 3, 2.8, -2);
   } else if (key === 'listening') {
     roomShell(g, s, { wall: 0x101b2a, wall2: 0x0d1623, wains: 0x0c1320, trim: 0xae8b54, floor: 0x0c1520, ceil: 0x06090f, cove: 0x6b92d6 });
-    addProp(g, 'Sofa', -1.7, 0, -2.25, 1.0);
+    addPH(g, 'Sofa', -1.7, 0, -2.25, { width: 3.44 }) || addProp(g, 'Sofa', -1.7, 0, -2.25, 1.0);
     box(g, 2.0, .72, .65, mat(0x161b23, .4, .25), 2.3, .38, -1.7); box(g, 2.1, .07, .76, mat(0x6d5637, .35, .5), 2.3, .78, -1.7);
-    addProp(g, 'TableLamp', 3.25, .815, -1.7, .85);
+    addPH(g, 'TableLamp', 3.25, .815, -1.7, { height: .60 }) || addProp(g, 'TableLamp', 3.25, .815, -1.7, .85);
     addProp(g, 'RecordPlayer', 2.05, .815, -1.7, 1.0);
     addProp(g, 'Headphones', -2.4, .68, -2.1, .5, .4);
     picture(g, IMG.listening[0], 1.35, 1.35, -2.6, 2.35, -5.36, 0);
@@ -534,10 +544,24 @@ const STAGE_VIDEO = [
 ];
 
 let PROP_TEMPLATES = {};
+let PH_TEMPLATES = {};
 try {
   const propGltf = await new GLTFLoader().loadAsync('./assets/models/journey-props.glb');
   propGltf.scene.traverse(o => { if (o.name && ['Teddy', 'Guitar', 'Headphones', 'Microphone', 'Sofa', 'Bed', 'Desk', 'Chair', 'Speaker', 'RecordPlayer', 'TableLamp', 'StageMonitor', 'StudioConsole'].includes(o.name)) PROP_TEMPLATES[o.name] = o; });
 } catch (err) { console.warn('journey props fallback', err); }
+const PH_SOURCES = {
+  Bed: 'assets/models/polyhaven/vintage_day_bed/vintage_day_bed_1k.gltf',
+  Sofa: 'assets/models/polyhaven/Sofa_01/Sofa_01_1k.gltf',
+  Desk: 'assets/models/polyhaven/WoodenTable_01/WoodenTable_01_1k.gltf',
+  Chair: 'assets/models/polyhaven/SchoolChair_01/SchoolChair_01_1k.gltf',
+  TableLamp: 'assets/models/polyhaven/desk_lamp_arm_01/desk_lamp_arm_01_1k.gltf',
+  Teddy: 'assets/models/grab3d-teddy.glb',
+  Guitar: 'assets/models/grab3d-guitar.glb'
+};
+try {
+  const loaded = await Promise.all(Object.entries(PH_SOURCES).map(async ([key, url]) => [key, (await new GLTFLoader().loadAsync(url)).scene]));
+  loaded.forEach(([key, scene]) => { PH_TEMPLATES[key] = scene; });
+} catch (err) { console.warn('polyhaven fallback', err); }
 const stageObjs = STAGES.map(buildStage);
 for (let i = 0; i < STAGES.length - 1; i++) {
   const a = STAGES[i], b = STAGES[i + 1];
