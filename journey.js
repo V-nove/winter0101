@@ -76,6 +76,9 @@ function sph(g, r, m, x, y, z, sx = 1, sy = 1, sz = 1) {
 function cone(g, r, h, m, x, y, z) {
   const mesh = new THREE.Mesh(new THREE.ConeGeometry(r, h, 28, 1, true), m); mesh.position.set(x, y, z); g.add(mesh); return mesh;
 }
+function torus(g, radius, tube, m, x, y, z, rx = Math.PI / 2) {
+  const mesh = new THREE.Mesh(new THREE.TorusGeometry(radius, tube, 12, 64), m); mesh.position.set(x, y, z); mesh.rotation.x = rx; mesh.castShadow = true; g.add(mesh); return mesh;
+}
 function plane(g, w, h, m, x, y, z, ry = 0, rx = 0) {
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
   mesh.position.set(x, y, z); mesh.rotation.set(rx, ry, 0); mesh.receiveShadow = true; g.add(mesh); return mesh;
@@ -350,8 +353,9 @@ function buildStage(s) {
     plane(g, 1.8, 2.0, sky, 3.94, 1.75, -1.7, -Math.PI / 2);
     for (const yy of [-2.78, -.62]) box(g, 0.08, 2.25, 0.1, mat(0xf5f0e6, 0.7), 3.88, 1.75, yy);
     for (const yy of [-2.4, -.3]) box(g, 0.12, 2.5, 0.35, mat(0x6d9bbd, 0.95), 3.76, 1.7, yy);
-    // toys
-    [[-1.4, .25, -2.4, 0xf4b8c4], [-1.05, .18, -1.7, 0xf0cf76], [-1.7, .18, -1.5, 0x80b7d3]].forEach(([x, y, z, c]) => box(g, .32, .32, .32, mat(c, .8), x, y, z, .3));
+    // a woven toy basket and toys
+    cyl(g, .34, .34, .3, mat(0x9d7a4c, .8), -1.25, .16, -2.4, 24); torus(g, .34, .025, mat(0x7a5a34, .8), -1.25, .32, -2.4);
+    [[-1.4, .29, -2.4, 0xf4b8c4], [-1.05, .25, -1.9, 0xf0cf76], [-1.7, .25, -1.7, 0x80b7d3]].forEach(([x, y, z, c]) => box(g, .28, .28, .28, mat(c, .8), x, y, z, .3));
     // frames
     const positions = [
       { x: -2.25, y: 2.05, z: -4.86, w: .78, h: .98 }, { x: 2.25, y: 2.05, z: -4.86, w: .78, h: .98 },
@@ -383,7 +387,7 @@ function buildStage(s) {
     }
     // desk + guitar
     addProp(g, 'Desk', 1.7, 0, -2.0, 1.0);
-    addProp(g, 'Guitar', -2.25, .01, -2.45, .95, .18, 0, -.08);
+    addProp(g, 'Guitar', -2.95, .01, -2.2, .95, .18, 0, -.08);
     const positions = [
       { x: -2.1, y: 2.05, z: -5.36, w: .78, h: .98 }, { x: 2.1, y: 2.05, z: -5.36, w: .78, h: .98 },
       { x: -3.15, y: 2.05, z: 1.0, ry: Math.PI / 2, w: .78, h: .98 }, { x: -3.15, y: 2.05, z: 2.6, ry: Math.PI / 2, w: .78, h: .98 },
@@ -392,7 +396,7 @@ function buildStage(s) {
     videoScreen(g, VIDEOS.predebut, 1.05, .59, positions[0].x, positions[0].y, positions[0].z, 0);
     addFrames(g, IMG.predebut.slice(1), positions.slice(1));
     // school bag, a chair and ceiling track lights
-    box(g, .5, .62, .24, mat(0x3c5878, .8), 2.75, .34, -.8, -.2); box(g, .46, .14, .3, mat(0x2d4054, .8), 2.75, .68, -.8, -.2);
+    box(g, .5, .62, .24, mat(0x3c5878, .8), 1.62, .34, -1.35, -.2); box(g, .46, .14, .3, mat(0x2d4054, .8), 1.62, .68, -1.35, -.2);
     addProp(g, 'Chair', 1.0, 0, -1.0, .96);
     for (let i = 0; i < 4; i++) { box(g, .06, .06, .75, mat(0xf0e3c1, .4, .2, 0xffd9a0, 1.4), -1.2 + i * .8, 3.02, -.8); }
     pointLight(g, 0xeaf4e8, 50, 0, 2.9, -2); pointLight(g, 0xffe8be, 35, 2.2, 2.6, 2); pointLight(g, 0xb7d8ff, 30, -1.5, 2.5, 1);
@@ -416,7 +420,7 @@ function buildStage(s) {
     // mic + light beams
     addProp(g, 'Microphone', 0, .02, -1.8, .94);
     // stage monitors and light haze
-    for (const sx of [-3.7, 3.7]) { box(g, .72, .38, .48, mat(0x111219, .4, .3), sx, .28, .85); cyl(g, .18, .18, .025, mat(0x262832, .3, .4), sx, .3, .58, 24).rotation.x = Math.PI / 2; }
+    for (const sx of [-3.7, 3.7]) addProp(g, 'StageMonitor', sx, 0, .85, 1.0);
     const hazeGeo = new THREE.BufferGeometry(); const hz = [];
     for (let i = 0; i < 120; i++) hz.push((Math.random() - .5) * 7, .4 + Math.random() * 3.8, (Math.random() - .5) * 6);
     hazeGeo.setAttribute('position', new THREE.Float32BufferAttribute(hz, 3));
@@ -427,13 +431,11 @@ function buildStage(s) {
     // speakers
     for (const sx of [-1, 1]) addProp(g, 'Speaker', sx * 2.8, 0, -2.2, 1.08);
     // console
-    box(g, 2.2, .65, .85, mat(0x111019, .4, .35), 0, .45, -3.3); box(g, 2.3, .07, .95, mat(0x3c2a45, .3, .45), 0, .82, -3.3);
-    for (let i = 0; i < 9; i++) sph(g, .05, mat([0xe4b064, 0xe36c8e, 0x7f9ce7][i % 3], .2, .2, [0xe4b064, 0xe36c8e, 0x7f9ce7][i % 3], 1.5), -.86 + i * .215, .9, -3.12);
+    addProp(g, 'StudioConsole', 0, 0, -3.3, 1.0);
     videoScreen(g, VIDEOS.rise, 1.8, 1.01, 0, 3.42, -4.86, 0);
     const positions = [{ x: -2.1, y: 2.0, z: -4.86, w: .78, h: .98 }, { x: 2.1, y: 2.0, z: -4.86, w: .78, h: .98 }, { x: -3.9, y: 2.0, z: -1.2, ry: Math.PI / 2, w: .78, h: .98 }, { x: -3.9, y: 2.0, z: .8, ry: Math.PI / 2, w: .78, h: .98 }, { x: 3.9, y: 2.0, z: -.7, ry: -Math.PI / 2, w: .78, h: .98 }];
     addFrames(g, IMG.rise, positions);
     // a monitor on the console and soft floor cables
-    box(g, .7, .32, .35, mat(0x0c0b11, .35, .3), -.9, .97, -3.16); cyl(g, .17, .17, .02, mat(0x2d2839, .3, .4), -.9, .98, -3.34, 24).rotation.x = Math.PI / 2;
     for (let i = 0; i < 3; i++) cyl(g, .025, .025, 2.8, mat(0x0d0c12, .6, .2), -1.5 + i * .9, .035, -.3, 8).rotation.x = Math.PI / 2;
     pointLight(g, 0xc391ff, 55, 0, 3.2, 0); pointLight(g, 0xf1c071, 35, -2.3, 2.5, 1.4); pointLight(g, 0x8f6dff, 35, 2.3, 2.5, 1.4);
   } else if (key === 'milestones') {
@@ -446,6 +448,7 @@ function buildStage(s) {
     videoScreen(g, VIDEOS.milestones, 2.1, 1.18, 0, 4.55, -5.86, 0);
     // chandelier and velvet rope posts
     for (let i = 0; i < 10; i++) { const a = i * Math.PI * 2 / 10; sph(g, .075, mat(0xffdfa0, .3, .2, 0xffca7a, 2.6), Math.cos(a) * .58, 4.35 + Math.sin(a * 2) * .04, Math.sin(a) * .58 + .4); }
+    torus(g, .58, .012, gold, 0, 4.35, .4); cyl(g, .006, .006, 1.05, mat(0x8d7448, .4, .4), 0, 4.875, .4, 8);
     for (const sx of [-2.6, 2.6]) { cyl(g, .06, .06, 1.0, mat(0xc6a05a, .3, .7), sx, .5, -1.6); sph(g, .11, mat(0xd8b26a, .3, .7), sx, 1.05, -1.6); }
     cyl(g, .035, .035, 5.2, mat(0x6b1522, .7, .1), 0, .78, -1.6).rotation.z = Math.PI / 2;
     pointLight(g, 0xffdf99, 65, 0, 4.4, 0); pointLight(g, 0xffcb7a, 35, -3, 2.8, -2); pointLight(g, 0xffcb7a, 35, 3, 2.8, -2);
@@ -483,7 +486,10 @@ function buildStage(s) {
     for (const [x, y, z] of [[-4.5, 2.3, -3.2], [4.2, 3.1, -2.4], [-3.8, 1.8, 1.2], [3.6, 2.0, 1.3]]) sph(g, .16, mat(0xffdd9b, .4, .2, 0xffc874, 2.8), x, y, z);
     // hanging lanterns and floating wish notes
     for (const [lx, ly, lz, col] of [[-5.6, 4.4, -1.8, 0xffd48c], [5.4, 4.9, -2.2, 0xbfa7ff], [-4.2, 5.2, 1.0, 0xffe0a2], [4.6, 4.2, 1.2, 0xc5b2ff]]) { cyl(g, .008, .008, 1.0, mat(0x6c5b9b, .4, .4), lx, ly + .5, lz); sph(g, .2, mat(col, .4, .2, col, 2.2), lx, ly, lz); }
-    for (const [x, y, z] of [[-2.4, 3.4, -2.3], [2.0, 3.8, -2.0], [.7, 2.8, -2.8], [-.8, 4.3, -1.2], [3.2, 2.8, -1.0]]) box(g, .32, .2, .012, mat(0xf2e2b8, .8, .1, 0xffe6ab, .35), x, y, z, .2);
+    for (const [x, y, z] of [[-2.4, 3.4, -2.3], [2.0, 3.8, -2.0], [.7, 2.8, -2.8], [-.8, 4.3, -1.2], [3.2, 2.8, -1.0]]) {
+      box(g, .32, .2, .012, mat(0xf2e2b8, .8, .1, 0xffe6ab, .35), x, y, z, .2);
+      cyl(g, .004, .004, 7 - y, mat(0xc5a66d, .4, .4), x, (7 + y) / 2, z, 6);
+    }
     pointLight(g, 0x9a86ff, 65, 0, 4.0, 0); pointLight(g, 0xffd48c, 45, -3.5, 2.5, -2); pointLight(g, 0x9f85ff, 40, 3.3, 2.5, -2);
   } else {
     roomShell(g, s, { wall: 0xdfe9f1, wall2: 0xd3e0e9, wains: 0xffffff, trim: 0xc4a46d, floor: 0xc5d6df, ceil: 0xffffff, cove: 0xffffff }, false);
@@ -504,7 +510,6 @@ function buildStage(s) {
       for (const fy of [.96, 3.74]) box(g, .08, .08, 2.65, mat(0xffffff, .5, .2), sx * 4.88, fy, -1.7);
       for (const cz of [-3.15, -.25]) box(g, .15, 2.8, .3, mat(0x8eb8d3, .95), sx * 4.72, 2.25, cz);
     }
-    for (const [rx, rz, rs] of [[-3.8, -2.8, 1.6], [3.6, -2.9, 1.5], [-2.9, 1.6, 1.2], [2.5, 2.0, 1.0]]) sph(g, .38, mat(0xffffff, .9, .0), rx, .12, rz, rs, .35, rs * .8);
     pointLight(g, 0xffffff, 80, 0, 4, 0); pointLight(g, 0xb6d4ef, 50, -3, 3, -1); pointLight(g, 0xffe0ae, 40, 3, 3, 1);
   }
   const keySpot = new THREE.SpotLight(0xffe7c5, 130, 34, Math.PI / 2.7, .7, 1.4);
@@ -531,7 +536,7 @@ const STAGE_VIDEO = [
 let PROP_TEMPLATES = {};
 try {
   const propGltf = await new GLTFLoader().loadAsync('./assets/models/journey-props.glb');
-  propGltf.scene.traverse(o => { if (o.name && ['Teddy', 'Guitar', 'Headphones', 'Microphone', 'Sofa', 'Bed', 'Desk', 'Chair', 'Speaker', 'RecordPlayer', 'TableLamp'].includes(o.name)) PROP_TEMPLATES[o.name] = o; });
+  propGltf.scene.traverse(o => { if (o.name && ['Teddy', 'Guitar', 'Headphones', 'Microphone', 'Sofa', 'Bed', 'Desk', 'Chair', 'Speaker', 'RecordPlayer', 'TableLamp', 'StageMonitor', 'StudioConsole'].includes(o.name)) PROP_TEMPLATES[o.name] = o; });
 } catch (err) { console.warn('journey props fallback', err); }
 const stageObjs = STAGES.map(buildStage);
 for (let i = 0; i < STAGES.length - 1; i++) {
