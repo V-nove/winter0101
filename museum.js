@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import MUSEUM_HOTSPOTS from './assets/museum-hotspots.js?v=14';
+import MUSEUM_HOTSPOTS from './assets/museum-hotspots.js?v=15';
 
 const canvas = document.getElementById('museumCanvas');
 const app = document.getElementById('museumApp');
