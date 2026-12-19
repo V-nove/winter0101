@@ -12,6 +12,7 @@ const titleEl = document.getElementById('journeyTitle');
 const lineEl = document.getElementById('journeyLine');
 const chapterEl = document.getElementById('journeyChapter');
 const backBtn = document.getElementById('journeyBack');
+const autoBtn = document.getElementById('journeyAuto');
 const modal = document.getElementById('journeyModal');
 const modalImg = document.getElementById('journeyModalImg');
 const modalTitle = document.getElementById('journeyModalTitle');
@@ -23,6 +24,8 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.12;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x030305);
@@ -57,22 +60,22 @@ const gold = mat(0xc09a5a, 0.25, 0.85);
 const dark = mat(0x0a0a0c, 0.55, 0.15);
 function box(g, w, h, d, m, x, y, z, ry = 0) {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
-  mesh.position.set(x, y, z); mesh.rotation.y = ry; g.add(mesh); return mesh;
+  mesh.position.set(x, y, z); mesh.rotation.y = ry; mesh.castShadow = true; mesh.receiveShadow = true; g.add(mesh); return mesh;
 }
 function cyl(g, r1, r2, h, m, x, y, z, seg = 24) {
   const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, seg), m);
-  mesh.position.set(x, y, z); g.add(mesh); return mesh;
+  mesh.position.set(x, y, z); mesh.castShadow = true; mesh.receiveShadow = true; g.add(mesh); return mesh;
 }
 function sph(g, r, m, x, y, z, sx = 1, sy = 1, sz = 1) {
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), m);
-  mesh.position.set(x, y, z); mesh.scale.set(sx, sy, sz); g.add(mesh); return mesh;
+  mesh.position.set(x, y, z); mesh.scale.set(sx, sy, sz); mesh.castShadow = true; mesh.receiveShadow = true; g.add(mesh); return mesh;
 }
 function cone(g, r, h, m, x, y, z) {
   const mesh = new THREE.Mesh(new THREE.ConeGeometry(r, h, 28, 1, true), m); mesh.position.set(x, y, z); g.add(mesh); return mesh;
 }
 function plane(g, w, h, m, x, y, z, ry = 0, rx = 0) {
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
-  mesh.position.set(x, y, z); mesh.rotation.set(rx, ry, 0); g.add(mesh); return mesh;
+  mesh.position.set(x, y, z); mesh.rotation.set(rx, ry, 0); mesh.receiveShadow = true; g.add(mesh); return mesh;
 }
 function picture(g, url, w, h, x, y, z, ry = 0) {
   const root = new THREE.Group(); root.position.set(x, y, z); root.rotation.y = ry; g.add(root);
@@ -463,9 +466,14 @@ function buildStage(s) {
     box(g, 5.8, .02, 3.2, mat(0xf6f8f9, .9), 0, .012, 0);
     pointLight(g, 0xffffff, 80, 0, 4, 0); pointLight(g, 0xb6d4ef, 50, -3, 3, -1); pointLight(g, 0xffe0ae, 40, 3, 3, 1);
   }
+  const keySpot = new THREE.SpotLight(0xffe7c5, 55, 34, Math.PI / 2.7, .7, 1.4);
+  keySpot.position.set(0, s.H - .2, 1.7);
+  keySpot.target.position.set(0, 0, -2.0);
+  keySpot.castShadow = true; keySpot.shadow.mapSize.set(1024, 1024); keySpot.shadow.bias = -.0006;
+  g.add(keySpot); g.add(keySpot.target);
   let ring = null;
   if (!s.last) ring = nextRing(g, s);
-  return { group: g, ring };
+  return { group: g, ring, keySpot };
 }
 
 const STAGE_VIDEO = [
@@ -495,6 +503,7 @@ let stage = 0, entered = false, moving = false;
 let lookYaw = 0, lookPitch = 0, dragging = false, dragged = false, lastX = 0, lastY = 0;
 let moveStart = 0, moveFrom = 0, moveTo = 0, moveYFrom = 1.6, moveYTo = 1.6, moveTarget = 0;
 let currentRing = null;
+let auto = false, autoTimer = null;
 
 function stopPosition(i) { const s = STAGES[i]; return { x: 0, y: s.camY, z: s.center + 2.25 }; }
 function setStageCamera(i) {
@@ -509,6 +518,9 @@ function updateUI() {
   nextBtn.classList.toggle('is-hidden', !!s.last || moving);
   backBtn.classList.toggle('is-hidden', stage === 0 || moving);
   nextHint.textContent = s.last ? '走到现在了 · 故事还在继续' : '点击发光门点或画框 · 继续往前走';
+  stageObjs.forEach((o, i) => { if (o.keySpot) o.keySpot.castShadow = (i === stage); });
+  if (s.last) { auto = false; clearTimeout(autoTimer); }
+  autoBtn.classList.toggle('is-on', auto); autoBtn.textContent = auto ? '自动参观：开' : '自动参观：关';
   chapterEl.classList.remove('is-show'); requestAnimationFrame(() => chapterEl.classList.add('is-show'));
 }
 function moveToStage(target) {
@@ -517,16 +529,17 @@ function moveToStage(target) {
   moveFrom = camera.position.z; moveTo = stopPosition(target).z; moveYFrom = camera.position.y; moveYTo = STAGES[target].camY; moveStart = performance.now();
 }
 function advance() {
-  if (!entered || moving) return;
+  if (!entered || moving) return; clearTimeout(autoTimer);
   if (STAGES[stage].last) return;
   moveToStage(stage + 1);
 }
 function goBack() {
-  if (!entered || moving || stage === 0) return;
+  if (!entered || moving || stage === 0) return; clearTimeout(autoTimer);
   moveToStage(stage - 1);
 }
 function finishMove() {
   moving = false; stage = moveTarget; setStageCamera(stage); updateUI();
+  scheduleAuto();
 }
 function render() {
   requestAnimationFrame(render);
@@ -584,6 +597,7 @@ function onUp(e) {
   if (currentRing && ray.intersectObject(currentRing.hit, false).length) advance();
 }
 function openArt(art) {
+  clearTimeout(autoTimer);
   modalTitle.textContent = art.title || '';
   if (art.video) {
     modalImg.hidden = true; modalVideo.hidden = false;
@@ -598,8 +612,19 @@ function openArt(art) {
 function closeArt() {
   modal.classList.remove('is-open'); modal.setAttribute('aria-hidden', 'true'); modal.style.visibility = 'hidden'; modal.style.opacity = '0';
   modalVideo.pause(); modalVideo.removeAttribute('src'); modalVideo.hidden = true; modalImg.hidden = false;
+  scheduleAuto();
 }
 canvas.addEventListener('pointerdown', onDown); window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp);
+function scheduleAuto() {
+  clearTimeout(autoTimer);
+  if (!auto || !entered || moving || STAGES[stage].last) return;
+  autoTimer = setTimeout(() => { if (auto && !moving && !modal.classList.contains('is-open')) advance(); }, 4300);
+}
+function toggleAuto() {
+  auto = !auto; autoBtn.classList.toggle('is-on', auto); autoBtn.textContent = auto ? '自动参观：开' : '自动参观：关';
+  if (auto) scheduleAuto(); else clearTimeout(autoTimer);
+}
+autoBtn.addEventListener('click', toggleAuto);
 nextBtn.addEventListener('click', advance);
 backBtn.addEventListener('click', goBack);
 modalClose.addEventListener('click', closeArt);
