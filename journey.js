@@ -16,6 +16,8 @@ const modal = document.getElementById('journeyModal');
 const modalImg = document.getElementById('journeyModalImg');
 const modalTitle = document.getElementById('journeyModalTitle');
 const modalClose = document.getElementById('journeyModalClose');
+const modalVideo = document.getElementById('journeyModalVideo');
+const videoBtn = document.getElementById('journeyVideo');
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -292,7 +294,7 @@ function buildStage(s) {
     // big screen
     picture(g, 'assets/img/hero-winter.webp', 3.1, 3.9, -3.0, 2.1, -5.88, 0);
     // frames
-    const positions = [{ x: 3.0, y: 2.1, z: -5.86, w: 1.05, h: 1.3 }, { x: 4.9, y: 2.1, z: -1.6, ry: -Math.PI / 2, w: 1.0, h: 1.25 }, { x: 4.9, y: 2.1, z: .7, ry: -Math.PI / 2, w: 1.0, h: 1.25 }, { x: -4.9, y: 2.1, z: 1.6, ry: Math.PI / 2, w: 1.0, h: 1.25 }];
+    const positions = [{ x: 3.0, y: 2.1, z: -5.86, w: 1.05, h: 1.3 }, { x: 5.9, y: 2.1, z: -1.6, ry: -Math.PI / 2, w: 1.0, h: 1.25 }, { x: 5.9, y: 2.1, z: .7, ry: -Math.PI / 2, w: 1.0, h: 1.25 }, { x: -5.9, y: 2.1, z: 1.6, ry: Math.PI / 2, w: 1.0, h: 1.25 }];
     addFrames(g, IMG.early, positions);
     // mic + light beams
     cyl(g, .03, .03, 1.55, mat(0xc8c8c8, .2, .9), 0, .78, -1.8); sph(g, .09, mat(0x222328, .3, .6), 0, 1.62, -1.8); cyl(g, .22, .22, .04, mat(0x1b1b1f, .2, .8), 0, .02, -1.8);
@@ -307,13 +309,13 @@ function buildStage(s) {
     box(g, 2.2, .65, .85, mat(0x111019, .4, .35), 0, .45, -3.3); box(g, 2.3, .07, .95, mat(0x3c2a45, .3, .45), 0, .82, -3.3);
     for (let i = 0; i < 9; i++) sph(g, .05, mat([0xe4b064, 0xe36c8e, 0x7f9ce7][i % 3], .2, .2, [0xe4b064, 0xe36c8e, 0x7f9ce7][i % 3], 1.5), -.86 + i * .215, .9, -3.12);
     sign(g, 'STAGE', 1.8, .35, 0, 3.25, -4.88, 0, '#e1b979', '600 130px Georgia');
-    const positions = [{ x: -2.1, y: 2.0, z: -4.86, w: .78, h: .98 }, { x: 2.1, y: 2.0, z: -4.86, w: .78, h: .98 }, { x: -3.9, y: 2.0, z: -1.2, ry: Math.PI / 2, w: .78, h: .98 }, { x: -3.9, y: 2.0, z: .8, ry: Math.PI / 2, w: .78, h: .98 }, { x: 3.9, y: 2.0, z: -.7, ry: -Math.PI / 2, w: .78, h: .98 }];
+    const positions = [{ x: -2.1, y: 2.0, z: -4.86, w: .78, h: .98 }, { x: 2.1, y: 2.0, z: -4.86, w: .78, h: .98 }, { x: -3.62, y: 2.0, z: -1.2, ry: Math.PI / 2, w: .78, h: .98 }, { x: -3.62, y: 2.0, z: .8, ry: Math.PI / 2, w: .78, h: .98 }, { x: 3.62, y: 2.0, z: -.7, ry: -Math.PI / 2, w: .78, h: .98 }];
     addFrames(g, IMG.rise, positions);
     pointLight(g, 0xc391ff, 55, 0, 3.2, 0); pointLight(g, 0xf1c071, 35, -2.3, 2.5, 1.4); pointLight(g, 0x8f6dff, 35, 2.3, 2.5, 1.4);
   } else if (key === 'milestones') {
     roomShell(g, s, { wall: 0x0b0a08, wall2: 0x0c0a08, wains: 0x21170e, trim: 0xd0a960, floor: 0x18120c, ceil: 0x070706, cove: 0xf0bf6a });
     box(g, 8.7, .02, 9.8, new THREE.MeshStandardMaterial({ color: 0x0b0b0f, roughness: .18, metalness: .6 }), 0, .012, 0);
-    for (const z of [-3.8, 0, 3.8]) for (const x of [-3.7, 3.7]) { cyl(g, .18, .18, 4.3, gold, x, 2.15, z); cyl(g, .28, .28, .16, mat(0x0c0b0c, .3, .4), x, .08, z); }
+    for (const z of [-3.8, 3.8]) for (const x of [-3.7, 3.7]) { cyl(g, .18, .18, 4.3, gold, x, 2.15, z); cyl(g, .28, .28, .16, mat(0x0c0b0c, .3, .4), x, .08, z); }
     const positions = [{ x: -2.1, y: 2.15, z: -5.86, w: .92, h: 1.15 }, { x: 2.1, y: 2.15, z: -5.86, w: .92, h: 1.15 }, { x: -4.86, y: 2.15, z: -1.1, ry: Math.PI / 2, w: .92, h: 1.15 }, { x: -4.86, y: 2.15, z: 1.0, ry: Math.PI / 2, w: .92, h: 1.15 }, { x: 4.86, y: 2.15, z: -.1, ry: -Math.PI / 2, w: .92, h: 1.15 }];
     addFrames(g, IMG.milestones, positions);
     sign(g, '2024 — 2025', 2.7, .3, 0, 3.6, -5.9, 0, '#d7b477', '600 120px Georgia');
@@ -358,6 +360,17 @@ function buildStage(s) {
   if (!s.last) ring = nextRing(g, s);
   return { group: g, ring };
 }
+
+const STAGE_VIDEO = [
+  { src: 'assets/video/childhood.mp4', poster: 'assets/img/video-poster/childhood.webp', title: 'CHILDHOOD TAPE' },
+  { src: 'assets/video/predebut.mp4', poster: 'assets/img/video-poster/predebut.webp', title: 'PREDEBUT DANCE FILM' },
+  { src: 'assets/video/early.mp4', poster: 'assets/img/video-poster/early.webp', title: 'BLACK MAMBA / NEXT LEVEL' },
+  { src: 'assets/video/rise.mp4', poster: 'assets/img/video-poster/rise.webp', title: '2022 — 2023' },
+  { src: 'assets/video/milestones.mp4', poster: 'assets/img/video-poster/milestones.webp', title: '2024 — 2025' },
+  { src: 'assets/video/listening.mp4', poster: 'assets/img/video-poster/listening.webp', title: 'LISTENING ROOM' },
+  { src: 'assets/video/finale.mp4', poster: 'assets/img/video-poster/finale.webp', title: 'THE WISH' },
+  { src: 'assets/video/spark.mp4', poster: 'assets/img/video-poster/entrance.webp', title: 'SPARK — OFFICIAL MV' }
+];
 
 const stageObjs = STAGES.map(buildStage);
 for (let i = 0; i < STAGES.length - 1; i++) {
@@ -464,13 +477,25 @@ function onUp(e) {
   if (currentRing && ray.intersectObject(currentRing.hit, false).length) advance();
 }
 function openArt(art) {
-  modalImg.src = art.src; modalImg.alt = art.title || ''; modalTitle.textContent = art.title || '';
-  modal.classList.add('is-open'); modal.setAttribute('aria-hidden', 'false');
+  modalTitle.textContent = art.title || '';
+  if (art.video) {
+    modalImg.hidden = true; modalVideo.hidden = false;
+    modalVideo.src = art.video; modalVideo.poster = art.src || '';
+    const p = modalVideo.play(); if (p && p.catch) p.catch(() => {});
+  } else {
+    modalVideo.pause(); modalVideo.removeAttribute('src'); modalVideo.hidden = true;
+    modalImg.hidden = false; modalImg.src = art.src; modalImg.alt = art.title || '';
+  }
+  modal.classList.add('is-open'); modal.setAttribute('aria-hidden', 'false'); modal.style.visibility = 'visible'; modal.style.opacity = '1';
 }
-function closeArt() { modal.classList.remove('is-open'); modal.setAttribute('aria-hidden', 'true'); }
+function closeArt() {
+  modal.classList.remove('is-open'); modal.setAttribute('aria-hidden', 'true'); modal.style.visibility = 'hidden'; modal.style.opacity = '0';
+  modalVideo.pause(); modalVideo.removeAttribute('src'); modalVideo.hidden = true; modalImg.hidden = false;
+}
 canvas.addEventListener('pointerdown', onDown); window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp);
 nextBtn.addEventListener('click', advance);
 backBtn.addEventListener('click', goBack);
+videoBtn.addEventListener('click', () => { const v = STAGE_VIDEO[stage]; if (v) openArt({ title: v.title, src: v.poster, video: v.src }); });
 modalClose.addEventListener('click', closeArt);
 modal.addEventListener('click', (e) => { if (e.target === modal) closeArt(); });
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeArt(); });
