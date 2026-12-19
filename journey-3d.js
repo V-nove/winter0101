@@ -221,7 +221,7 @@ const TITLES = {
 const VIDEOS = {
   childhood: { poster: 'assets/img/video-poster/childhood.webp', video: 'assets/video/childhood.mp4', title: 'CHILDHOOD TAPE' },
   predebut: { poster: 'assets/img/video-poster/predebut.webp', video: 'assets/video/predebut.mp4', title: 'PREDEBUT DANCE FILM' },
-  early: { poster: 'assets/img/video-poster/early.webp', video: 'assets/video/early.mp4', title: 'BLACK MAMBA / NEXT LEVEL' },
+  early: { poster: 'assets/img/video-poster/early.webp?v=2', video: 'assets/video/early.mp4?v=4', title: 'BLACK MAMBA / NEXT LEVEL' },
   rise: { poster: 'assets/img/video-poster/rise.webp', video: 'assets/video/rise.mp4', title: '2022 — 2023' },
   milestones: { poster: 'assets/img/video-poster/milestones.webp', video: 'assets/video/milestones.mp4', title: '2024 — 2025' },
   listening: { poster: 'assets/img/video-poster/listening.webp', video: 'assets/video/listening.mp4', title: 'LISTENING ROOM' },
@@ -525,7 +525,7 @@ function buildStage(s) {
 const STAGE_VIDEO = [
   { src: 'assets/video/childhood.mp4', poster: 'assets/img/video-poster/childhood.webp', title: 'CHILDHOOD TAPE' },
   { src: 'assets/video/predebut.mp4', poster: 'assets/img/video-poster/predebut.webp', title: 'PREDEBUT DANCE FILM' },
-  { src: 'assets/video/early.mp4', poster: 'assets/img/video-poster/early.webp', title: 'BLACK MAMBA / NEXT LEVEL' },
+  { src: 'assets/video/early.mp4?v=4', poster: 'assets/img/video-poster/early.webp?v=2', title: 'BLACK MAMBA / NEXT LEVEL' },
   { src: 'assets/video/rise.mp4', poster: 'assets/img/video-poster/rise.webp', title: '2022 — 2023' },
   { src: 'assets/video/milestones.mp4', poster: 'assets/img/video-poster/milestones.webp', title: '2024 — 2025' },
   { src: 'assets/video/listening.mp4', poster: 'assets/img/video-poster/listening.webp', title: 'LISTENING ROOM' },
