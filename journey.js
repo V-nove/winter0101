@@ -22,7 +22,7 @@ const modalVideo = document.getElementById('journeyModalVideo');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.04;
+renderer.toneMappingExposure = .95;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -33,9 +33,9 @@ scene.fog = new THREE.FogExp2(0x030305, 0.013);
 
 const camera = new THREE.PerspectiveCamera(62, 1, 0.05, 190);
 camera.rotation.order = 'YXZ';
-const ambient = new THREE.AmbientLight(0x4b4b5a, 0.48);
+const ambient = new THREE.AmbientLight(0x4b4b5a, 0.12);
 scene.add(ambient);
-const hemi = new THREE.HemisphereLight(0x8f9bb8, 0x1a120d, 0.30);
+const hemi = new THREE.HemisphereLight(0x8f9bb8, 0x1a120d, 0.07);
 scene.add(hemi);
 
 const haloTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); const gr = x.createRadialGradient(64,64,0,64,64,64); gr.addColorStop(0,'rgba(255,255,255,.7)'); gr.addColorStop(.25,'rgba(255,255,255,.28)'); gr.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0,0,128,128); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
@@ -326,7 +326,7 @@ function nextRing(g, s) {
 }
 
 function pointLight(g, color, intensity, x, y, z, dist = 18) {
-  const l = new THREE.PointLight(color, intensity, dist, 1.6); l.position.set(x, y, z); g.add(l);
+  const l = new THREE.PointLight(color, intensity * .28, dist, 1.6); l.position.set(x, y, z); g.add(l);
   halo(g, color, x, y, z, 1.2, .22); return l;
 }
 
@@ -514,10 +514,10 @@ function buildStage(s) {
     for (const [rx, rz, rs] of [[-3.8, -2.8, 1.6], [3.6, -2.9, 1.5], [-2.9, 1.6, 1.2], [2.5, 2.0, 1.0]]) sph(g, .38, mat(0xffffff, .9, .0), rx, .12, rz, rs, .35, rs * .8);
     pointLight(g, 0xffffff, 80, 0, 4, 0); pointLight(g, 0xb6d4ef, 50, -3, 3, -1); pointLight(g, 0xffe0ae, 40, 3, 3, 1);
   }
-  const keySpot = new THREE.SpotLight(0xffe7c5, 55, 34, Math.PI / 2.7, .7, 1.4);
+  const keySpot = new THREE.SpotLight(0xffe7c5, 130, 34, Math.PI / 2.7, .7, 1.4);
   keySpot.position.set(0, s.H - .2, 1.7);
   keySpot.target.position.set(0, 0, -2.0);
-  keySpot.castShadow = true; keySpot.shadow.mapSize.set(1024, 1024); keySpot.shadow.bias = -.0006;
+  keySpot.castShadow = true; keySpot.shadow.mapSize.set(2048, 2048); keySpot.shadow.bias = -.0008; keySpot.shadow.normalBias = .02; keySpot.shadow.radius = 2; keySpot.shadow.camera.near = .2; keySpot.shadow.camera.far = 40;
   g.add(keySpot); g.add(keySpot.target);
   let ring = null;
   if (!s.last) ring = nextRing(g, s);
