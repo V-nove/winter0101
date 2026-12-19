@@ -257,8 +257,8 @@ function buildStage(s) {
     box(g, 2.2, 0.45, 1.25, mat(0xf2eadf, 0.85), -2.6, 0.28, -2.2);
     box(g, 1.2, 0.24, 2.05, mat(0xf2eadf, 0.9), -2.5, 0.62, -2.2, Math.PI / 2);
     box(g, 1.2, 0.18, 1.45, mat(0x76a9cc, 0.9), -2.5, 0.78, -2.5, Math.PI / 2);
-    box(g, 1.3, 0.15, 0.42, mat(0xffffff, 0.9), -3.0, 0.78, -1.1);
-    box(g, 2.3, 1.0, 0.12, mat(0xc8a46a, 0.65), -3.45, 0.55, -2.2);
+    box(g, 0.42, 0.15, 1.0, mat(0xffffff, 0.9), -3.25, 0.78, -2.2);
+    box(g, 0.12, 1.0, 1.35, mat(0xc8a46a, 0.65), -3.72, 0.55, -2.2);
     sph(g, 0.24, mat(0x9b6a3e, 0.95), -2.6, 0.95, -2.8, 1, 0.9, 1);
     sph(g, 0.16, mat(0x9b6a3e, 0.95), -2.6, 1.2, -2.8, 1, 1.2, 1);
     // window
@@ -323,15 +323,13 @@ function buildStage(s) {
     pointLight(g, 0x6d7dbc, 50, 0, 5.0, 1); pointLight(g, 0xb54a7c, 45, -3.4, 3.2, -2); pointLight(g, 0x4a79c8, 45, 3.4, 3.2, -2);
   } else if (key === 'rise') {
     roomShell(g, s, { wall: 0x261735, wall2: 0x21132e, wains: 0x1b1026, trim: 0xbb965d, floor: 0x1b1026, ceil: 0x0b0810, cove: 0x9767d0 });
-    // acoustic panels on side walls
-    for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) box(g, .07, .65, .82, mat(0x301f43, .9), sx * 3.82, 1.25 + j * .9, -2.4 + i * 1.65);
     // speakers
     for (const sx of [-1, 1]) { box(g, .62, 1.3, .55, mat(0x09080c, .35, .35), sx * 2.8, .68, -2.2); cyl(g, .2, .2, .03, mat(0x22212a, .3, .5), sx * 2.8, .8, -2.5, 24).rotation.x = Math.PI / 2; cyl(g, .14, .14, .03, mat(0x22212a, .3, .5), sx * 2.8, .42, -2.5, 24).rotation.x = Math.PI / 2; }
     // console
     box(g, 2.2, .65, .85, mat(0x111019, .4, .35), 0, .45, -3.3); box(g, 2.3, .07, .95, mat(0x3c2a45, .3, .45), 0, .82, -3.3);
     for (let i = 0; i < 9; i++) sph(g, .05, mat([0xe4b064, 0xe36c8e, 0x7f9ce7][i % 3], .2, .2, [0xe4b064, 0xe36c8e, 0x7f9ce7][i % 3], 1.5), -.86 + i * .215, .9, -3.12);
     videoScreen(g, VIDEOS.rise, 1.8, 1.01, 0, 3.42, -4.86, 0);
-    const positions = [{ x: -2.1, y: 2.0, z: -4.86, w: .78, h: .98 }, { x: 2.1, y: 2.0, z: -4.86, w: .78, h: .98 }, { x: -3.62, y: 2.0, z: -1.2, ry: Math.PI / 2, w: .78, h: .98 }, { x: -3.62, y: 2.0, z: .8, ry: Math.PI / 2, w: .78, h: .98 }, { x: 3.62, y: 2.0, z: -.7, ry: -Math.PI / 2, w: .78, h: .98 }];
+    const positions = [{ x: -2.1, y: 2.0, z: -4.86, w: .78, h: .98 }, { x: 2.1, y: 2.0, z: -4.86, w: .78, h: .98 }, { x: -3.9, y: 2.0, z: -1.2, ry: Math.PI / 2, w: .78, h: .98 }, { x: -3.9, y: 2.0, z: .8, ry: Math.PI / 2, w: .78, h: .98 }, { x: 3.9, y: 2.0, z: -.7, ry: -Math.PI / 2, w: .78, h: .98 }];
     addFrames(g, IMG.rise, positions);
     pointLight(g, 0xc391ff, 55, 0, 3.2, 0); pointLight(g, 0xf1c071, 35, -2.3, 2.5, 1.4); pointLight(g, 0x8f6dff, 35, 2.3, 2.5, 1.4);
   } else if (key === 'milestones') {
@@ -381,7 +379,7 @@ function buildStage(s) {
     g.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffffff, size: .025, transparent: true, opacity: .75, toneMapped: false })));
     picture(g, IMG.now[0], 2.2, 2.7, -2.3, 2.0, -4.86, 0); picture(g, IMG.now[1], 1.4, 1.7, 2.7, 2.0, -4.86, 0);
     videoScreen(g, VIDEOS.now, 1.9, 1.07, 0, 3.45, -4.86, 0);
-    sign(g, 'WINTER', 3.4, .6, 0, 4.2, -4.86, 0, '#846432', '600 150px Georgia');
+    sign(g, 'WINTER', 3.4, .6, 0, 4.58, -4.86, 0, '#846432', '600 150px Georgia');
     box(g, 5.8, .02, 3.2, mat(0xf6f8f9, .9), 0, .012, 0);
     pointLight(g, 0xffffff, 80, 0, 4, 0); pointLight(g, 0xb6d4ef, 50, -3, 3, -1); pointLight(g, 0xffe0ae, 40, 3, 3, 1);
   }
