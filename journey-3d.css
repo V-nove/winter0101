@@ -1,0 +1,69 @@
+:root{--gold:#c6a15f;--gold-soft:#e7cf9d;--ink:#050507;--serif:"Bodoni Moda","Noto Serif SC",serif;--sans:"Manrope","Noto Sans SC",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:var(--ink);color:#eee9df;overflow:hidden}
+.journey-body{font-family:var(--sans)}
+.journey{position:relative;width:100%;height:100%;overflow:hidden;background:#050507}
+#journeyCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+#journeyCanvas.is-dragging{cursor:grabbing}
+.journey-vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 48%,rgba(0,0,0,.42) 100%)}
+.journey-grain{position:absolute;inset:0;pointer-events:none;opacity:.08;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")}
+.journey-hud{position:absolute;left:0;right:0;top:0;z-index:4;display:flex;justify-content:space-between;align-items:center;padding:1.1rem 1.4rem;pointer-events:none}
+.journey-brand{display:flex;flex-direction:column;gap:.18rem;color:#f0eadf;text-decoration:none;pointer-events:auto}
+.journey-brand b{font-family:var(--serif);font-size:1.25rem;letter-spacing:.13em;font-weight:500}
+.journey-brand span{color:var(--gold);font-size:.48rem;letter-spacing:.18em;text-transform:uppercase}
+.journey-tools{display:flex;gap:1rem;pointer-events:auto}
+.journey-tools a{color:rgba(238,233,223,.67);text-decoration:none;font-size:.6rem;letter-spacing:.08em}
+.journey-tools a:hover{color:var(--gold-soft)}
+.journey-chapter{position:absolute;left:1.6rem;bottom:8.8rem;z-index:4;max-width:min(64vw,560px);pointer-events:none;text-shadow:0 2px 20px rgba(0,0,0,.8)}
+.journey-chapter__kicker{margin:0 0 .45rem;color:var(--gold);font-size:.52rem;letter-spacing:.24em;text-transform:uppercase}
+.journey-chapter h1{margin:0;font-family:var(--serif);font-size:clamp(2rem,4.6vw,4.2rem);font-weight:500;line-height:.95;letter-spacing:.01em}
+.journey-chapter p:last-child{margin:.85rem 0 0;color:rgba(238,233,223,.74);font-size:.78rem;line-height:1.7}
+.journey-controls{position:absolute;left:0;right:0;bottom:1.1rem;z-index:5;display:flex;flex-direction:column;align-items:center;gap:.75rem;pointer-events:none}
+.journey-progress{display:flex;align-items:center;gap:.5rem;max-width:94vw;overflow:hidden;pointer-events:auto}
+.journey-progress button{border:0;background:transparent;color:rgba(238,233,223,.36);font-family:var(--serif);font-size:.62rem;letter-spacing:.05em;padding:.28rem .3rem;cursor:default;transition:.3s}
+.journey-progress button.is-active{color:var(--gold-soft)}
+.journey-progress button.is-past{color:rgba(231,207,157,.55)}
+.journey-progress i{display:block;width:1.2rem;height:1px;background:rgba(198,161,95,.26)}
+.journey-nextwrap{display:flex;flex-direction:column;align-items:center;gap:.35rem;pointer-events:auto}
+.journey-orb{position:relative;width:56px;height:56px;border-radius:50%;border:1px solid rgba(231,207,157,.55);background:radial-gradient(circle at center,rgba(255,225,160,.5) 0 5%,rgba(198,161,95,.12) 18%,rgba(198,161,95,.02) 58%,transparent 70%);cursor:pointer;pointer-events:auto;transition:transform .25s}
+.journey-orb span{position:absolute;left:50%;top:50%;width:7px;height:7px;border-radius:50%;background:#ffe5ad;box-shadow:0 0 18px 7px rgba(255,211,135,.6);transform:translate(-50%,-50%)}
+.journey-orb:before{content:"";position:absolute;left:50%;top:50%;width:40px;height:40px;border:1px solid rgba(255,226,163,.45);border-radius:50%;transform:translate(-50%,-50%);animation:pulse 2.6s infinite}
+.journey-orb:hover{transform:scale(1.08)}
+.journey-orb.is-hidden{opacity:0;pointer-events:none}
+.journey-hint{margin:0;color:rgba(238,233,223,.55);font-size:.54rem;letter-spacing:.08em}
+@keyframes pulse{0%,100%{transform:translate(-50%,-50%) scale(.82);opacity:.7}50%{transform:translate(-50%,-50%) scale(1.22);opacity:.12}}
+.journey-gate{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,#16131a 0,#050507 65%);transition:opacity .3s}
+.journey-gate.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+.journey-gate__inner{max-width:min(90vw,600px);text-align:center;padding:2rem}
+.journey-gate__eyebrow{color:var(--gold);font-size:.53rem;letter-spacing:.23em;text-transform:uppercase}
+.journey-gate h1{margin:.8rem 0 1.1rem;font-family:var(--serif);font-weight:500;font-size:clamp(3rem,9vw,6rem);line-height:.86;letter-spacing:.02em}
+.journey-gate h1 em{color:var(--gold-soft);font-style:italic}
+.journey-gate p{color:rgba(238,233,223,.7);font-size:.8rem;line-height:1.8}
+.journey-gate button{margin-top:1.3rem;border:1px solid rgba(231,207,157,.42);background:rgba(198,161,95,.11);color:#f6ead1;padding:.85rem 1.35rem;border-radius:999px;font-family:var(--sans);font-size:.68rem;letter-spacing:.1em;cursor:pointer}
+.journey-gate button:disabled{opacity:.38;cursor:wait}
+.journey-gate__hint{margin-top:1.4rem !important;font-size:.53rem !important;color:rgba(238,233,223,.4) !important}
+.journey-loader{position:absolute;inset:0;z-index:12;display:flex;align-items:center;justify-content:center;background:#050507;color:var(--gold-soft);font-family:var(--serif);font-size:1rem;letter-spacing:.08em;transition:opacity .3s}
+.journey-loader.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+@media(max-width:700px){.journey-hud{padding:.8rem}.journey-chapter{left:1rem;bottom:8.2rem;max-width:86vw}.journey-chapter p:last-child{font-size:.7rem}.journey-tools a:first-child{display:none}.journey-progress button{font-size:.52rem;padding:.22rem .2rem}.journey-hint{font-size:.48rem}}
+
+.journey-back{position:absolute;right:1.5rem;bottom:7.4rem;z-index:6;border:1px solid rgba(231,207,157,.35);background:rgba(5,5,7,.55);color:#e8d2a5;border-radius:999px;padding:.55rem .85rem;font-family:var(--sans);font-size:.58rem;letter-spacing:.08em;cursor:pointer;transition:border-color .25s,background .25s}
+.journey-back:hover{border-color:rgba(231,207,157,.7);background:rgba(198,161,95,.16)}
+.journey-back.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+.journey-modal{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:2rem;background:rgba(0,0,0,.78);backdrop-filter:blur(10px);opacity:0;visibility:hidden;transition:none}
+.journey-modal.is-open{opacity:1;visibility:visible}
+.journey-modal__box{position:relative;display:flex;flex-direction:column;align-items:center;gap:1rem;max-width:min(90vw,820px);max-height:90vh}
+.journey-modal__box img{max-width:min(78vw,620px);max-height:70vh;object-fit:contain;border:1px solid rgba(231,207,157,.45);box-shadow:0 25px 80px rgba(0,0,0,.6);background:#0b0b0d}
+.journey-modal__copy{text-align:center}
+.journey-modal__copy p{margin:0 0 .25rem;color:var(--gold);font-size:.48rem;letter-spacing:.2em}
+.journey-modal__copy h2{margin:0;font-family:var(--serif);font-weight:500;font-size:1.35rem;letter-spacing:.03em}
+.journey-modal__close{position:fixed;right:1.4rem;top:1.2rem;width:2.2rem;height:2.2rem;border:1px solid rgba(231,207,157,.4);background:rgba(5,5,7,.6);color:#e8d2a5;border-radius:50%;font-size:1.2rem;cursor:pointer}
+@media(max-width:700px){.journey-back{right:.9rem;bottom:8.6rem}.journey-modal{padding:1rem}.journey-modal__close{top:.8rem;right:.8rem}}
+
+.journey-video{margin-top:.9rem;border:1px solid rgba(231,207,157,.35);background:rgba(198,161,95,.12);color:#f1dbad;border-radius:999px;padding:.5rem .9rem;font-family:var(--sans);font-size:.58rem;letter-spacing:.08em;cursor:pointer;pointer-events:auto;transition:.25s}
+.journey-video:hover{background:rgba(198,161,95,.22);border-color:rgba(231,207,157,.65)}
+.journey-modal__box video{max-width:min(86vw,900px);max-height:72vh;background:#000;border:1px solid rgba(231,207,157,.4);box-shadow:0 25px 80px rgba(0,0,0,.6)}
+.journey-modal__box video[hidden],.journey-modal__box img[hidden]{display:none}
+
+.journey-auto{position:absolute;right:1.5rem;bottom:9.9rem;z-index:6;border:1px solid rgba(231,207,157,.28);background:rgba(5,5,7,.5);color:rgba(232,210,165,.85);border-radius:999px;padding:.5rem .8rem;font-family:var(--sans);font-size:.55rem;letter-spacing:.07em;cursor:pointer}
+.journey-auto.is-on{border-color:rgba(231,207,157,.7);background:rgba(198,161,95,.2);color:#fff1cb}
+@media(max-width:700px){.journey-auto{right:.9rem;bottom:11rem}}

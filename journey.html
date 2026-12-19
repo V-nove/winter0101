@@ -3,61 +3,126 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>WINTER · 2001 → NOW — 沉浸式时间线</title>
-  <meta name="theme-color" content="#050507">
+  <title>WINTER · HER LIFE IN GOLD — 0101</title>
+  <meta name="description" content="WINTER（金旼炡）0101 沉浸式人生展：从童年到 2026，八间暗金 360 展室按时间顺序参观，点击画框与视频。">
+  <meta name="theme-color" content="#03060b">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;1,6..96,400;1,6..96,500&family=Manrope:wght@300;400;500;600&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="journey.css?v=22">
-  <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.min.js"}}</script>
+  <link rel="stylesheet" href="museum.css?v=22">
+  <link rel="stylesheet" href="journey-cinema.css?v=1">
+  <style id="golden-strip-style">#museumStrip .museum-room__thumb{width:44px;height:44px;border-radius:50%;overflow:hidden}#museumStrip .museum-room__thumb img{width:100%;height:100%;object-fit:cover;border-radius:50%}#museumStrip .museum-room{padding:.35rem .45rem}#museumStrip .museum-room__cn{font-size:.48rem}</style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./assets/vendor/three.module.min.js"
+      }
+    }
+  </script>
 </head>
-<body class="journey-body">
-  <main class="journey" id="journeyApp">
-    <canvas id="journeyCanvas"></canvas>
-    <div class="journey-vignette" aria-hidden="true"></div>
-    <div class="journey-grain" aria-hidden="true"></div>
+<body class="museum-body">
+  <main class="museum" id="museumApp">
+    <canvas class="museum__canvas" id="museumCanvas" aria-label="WINTER 0101 虚拟展馆，拖动环视并点击作品"></canvas>
+    <div class="museum__vignette" aria-hidden="true"></div>
+    <div class="museum__grain" aria-hidden="true"></div>
+    <div class="museum-hotspots" id="museumHotspots" aria-hidden="true"></div>
 
-    <header class="journey-hud">
-      <a class="journey-brand" href="index.html"><b>WINTER</b><span>2001 · 一直到今天</span></a>
-      <div class="journey-tools"><a href="house.html">GOLDEN 房间</a><a href="index.html">回到生日站</a></div>
+    <header class="museum-hud" id="museumHud" aria-hidden="true">
+      <a class="museum-brand" href="index.html" aria-label="返回 WINTER 0101 生日站">
+        <span class="museum-brand__name">WINTER</span>
+        <span class="museum-brand__sub">0101 · HER LIFE IN GOLD</span>
+      </a>
+
+      <div class="museum-tools">
+        <button class="museum-tool" id="museumFullscreen" type="button" aria-label="全屏">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>
+        </button>
+        <a class="museum-back" href="index.html">返回生日站</a>
+      </div>
     </header>
 
-    <div class="journey-chapter" id="journeyChapter" aria-live="polite">
-      <p class="journey-chapter__kicker" id="journeyKicker">BEFORE 0101</p>
-      <h1 id="journeyTitle">小时候</h1>
-      <p id="journeyLine">她还不是 WINTER 的时候。</p>
-    </div>
+    <div class="museum-strip-hint" id="museumHint" aria-hidden="true">拖动环视 · 点击画框或视频</div>
+    <div id="museumRoomLabel" class="museum-strip-hint" style="bottom:6.4rem;letter-spacing:.18em;color:#c9a15a"></div>
 
-    <button class="journey-back is-hidden" id="journeyBack" type="button" aria-label="回上一间">← 上一间</button>
-    <button class="journey-auto" id="journeyAuto" type="button">自动参观：关</button>
-    <div class="journey-controls">
-      <div class="journey-progress" id="journeyProgress" aria-label="时间线进度"></div>
-      <div class="journey-nextwrap">
-        <button class="journey-orb" id="journeyNext" type="button" aria-label="继续前进"><span></span></button>
-        <p class="journey-hint" id="journeyHint">点击发光门点 · 继续往前走</p>
+    <nav class="museum-strip" id="museumStrip" aria-label="WINTER 人生房间切换" aria-hidden="true">
+      <button class="museum-room is-active" type="button" data-room="childhood"><span class="museum-room__thumb"><img src="assets/img/house-tour/thumbs/childhood.webp" alt=""></span><span class="museum-room__meta"><span class="museum-room__num">01</span><span class="museum-room__cn">小时候</span></span></button>
+      <button class="museum-room" type="button" data-room="predebut"><span class="museum-room__thumb"><img src="assets/img/house-tour/thumbs/predebut.webp" alt=""></span><span class="museum-room__meta"><span class="museum-room__num">02</span><span class="museum-room__cn">出道前</span></span></button>
+      <button class="museum-room" type="button" data-room="early"><span class="museum-room__thumb"><img src="assets/img/house-tour/thumbs/early.webp" alt=""></span><span class="museum-room__meta"><span class="museum-room__num">03</span><span class="museum-room__cn">2020—21</span></span></button>
+      <button class="museum-room" type="button" data-room="rise"><span class="museum-room__thumb"><img src="assets/img/house-tour/thumbs/rise.webp" alt=""></span><span class="museum-room__meta"><span class="museum-room__num">04</span><span class="museum-room__cn">2022—23</span></span></button>
+      <button class="museum-room" type="button" data-room="milestones"><span class="museum-room__thumb"><img src="assets/img/house-tour/thumbs/milestones.webp" alt=""></span><span class="museum-room__meta"><span class="museum-room__num">05</span><span class="museum-room__cn">2024—25</span></span></button>
+      <button class="museum-room" type="button" data-room="listening"><span class="museum-room__thumb"><img src="assets/img/house-tour/thumbs/listening.webp" alt=""></span><span class="museum-room__meta"><span class="museum-room__num">06</span><span class="museum-room__cn">聆听室</span></span></button>
+      <button class="museum-room" type="button" data-room="finale"><span class="museum-room__thumb"><img src="assets/img/house-tour/thumbs/finale.webp" alt=""></span><span class="museum-room__meta"><span class="museum-room__num">07</span><span class="museum-room__cn">2026</span></span></button>
+      <button class="museum-room" type="button" data-room="now"><span class="museum-room__thumb"><img src="assets/img/house-tour/thumbs/now.webp" alt=""></span><span class="museum-room__meta"><span class="museum-room__num">08</span><span class="museum-room__cn">现在</span></span></button>
+    </nav>
+    <section class="museum-gate" id="museumGate" aria-labelledby="museumGateTitle">
+      <div class="museum-gate__inner">
+        <p class="museum-gate__eyebrow">WINTER · 0101 — HER LIFE IN GOLD</p>
+        <h1 class="museum-gate__title" id="museumGateTitle">HER <em>LIFE</em><br>IN GOLD</h1>
+        <p class="museum-gate__desc">从 2001 年的小时候，走到今天的 WINTER。<br>八间暗金 360 展室，按时间顺序参观；拖动环视，点击画框、视频和唱片。</p>
+        <div class="museum-gate__actions">
+          <button class="museum-btn museum-btn--primary" id="museumEnter" type="button" disabled>
+            <span>开始参观</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+          </button>
+          <a class="museum-gate__backlink" href="index.html">先回生日站</a>
+        </div>
+        <p class="museum-gate__note">建议横屏 · 点击右上角可全屏 · 拖动画幅环视</p>
       </div>
-    </div>
-
-    <section class="journey-gate" id="journeyGate">
-      <div class="journey-gate__inner">
-        <p class="journey-gate__eyebrow">WINTER · 0101 — AN INTERACTIVE LIFE</p>
-        <h1>走进<br><em>WINTER</em></h1>
-        <p>从小时候的房间开始，沿着她的人生一直走到今天。<br>镜头会穿过门，不是站在八个盒子里切房间。</p>
-        <button id="journeyEnter" type="button">开始参观</button>
-        <p class="journey-gate__hint">拖动画面环视 · 点击发光的门点继续 · 建议横屏</p>
+      <div class="museum-gate__side" aria-hidden="true">
+        <span>KIM MINJEONG</span>
+        <i></i>
+        <span>SEOUL · 0101</span>
       </div>
     </section>
-    <div class="journey-modal" id="journeyModal" aria-hidden="true">
-      <div class="journey-modal__box" role="dialog" aria-modal="true" aria-label="展品详情">
-        <button class="journey-modal__close" id="journeyModalClose" type="button" aria-label="关闭">×</button>
-        <img id="journeyModalImg" alt="">
-        <video id="journeyModalVideo" controls playsinline preload="metadata" hidden></video>
-        <div class="journey-modal__copy"><p>WINTER · 0101</p><h2 id="journeyModalTitle"></h2></div>
-      </div>
+
+    <div class="museum-loader" id="museumLoader" role="status">
+      <span>LOADING THE ARCHIVE</span>
+      <i aria-hidden="true"></i>
     </div>
-    <div class="journey-loader" id="journeyLoader"><span>正在布置她的人生…</span></div>
+
+    <div class="museum-fade" id="museumFade" aria-hidden="true"></div>
+
+    <button class="journey-cine-nav" id="journeyBack" type="button" hidden>← 上一间</button>
+    <button class="journey-cine-nav" id="journeyNext" type="button" hidden>下一间 →</button>
+    <button class="journey-cine-auto" id="journeyAuto" type="button" hidden>自动参观：关</button>
+
+    <div class="museum-player" id="museumPlayer" hidden>
+      <img class="museum-player__cover" id="museumPlayerCover" src="assets/img/spark-cover.webp" alt="">
+      <div class="museum-player__meta">
+        <strong id="museumPlayerTitle">Spark</strong>
+        <span>WINTER · SOLO</span>
+      </div>
+      <button class="museum-player__toggle" id="museumPlayerToggle" type="button" aria-label="播放或暂停">
+        <svg class="museum-player__play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5Z"/></svg>
+        <svg class="museum-player__pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+      </button>
+      <div class="museum-player__progress" aria-hidden="true"><i id="museumPlayerProgress"></i></div>
+      <button class="museum-player__close" id="museumPlayerClose" type="button" aria-label="关闭播放器">×</button>
+      <audio id="museumAudio" preload="metadata"></audio>
+    </div>
+
+    <dialog class="museum-modal" id="museumModal" aria-labelledby="museumModalTitle">
+      <button class="museum-modal__close" id="museumModalClose" type="button" aria-label="关闭作品详情">×</button>
+      <div class="museum-modal__media">
+        <img id="museumModalImage" src="assets/img/gallery-first-snow.webp" alt="" width="900" height="1125">
+        <div class="museum-modal__video" id="museumModalVideoWrap" hidden>
+          <video id="museumModalVideo" controls playsinline preload="metadata"></video>
+        </div>
+      </div>
+      <div class="museum-modal__copy">
+        <p class="museum-modal__eyebrow" id="museumModalKicker">FROZEN MOMENT</p>
+        <h2 id="museumModalTitle">FIRST SNOW</h2>
+        <p class="museum-modal__desc" id="museumModalDesc"></p>
+        <p class="museum-modal__credit" id="museumModalCredit"></p>
+      </div>
+    </dialog>
   </main>
-  <script type="module" src="journey.js?v=22"></script>
+
+  <noscript>
+    <p class="museum-noscript">这个虚拟展馆需要启用 JavaScript 与 WebGL。</p>
+  </noscript>
+
+  <script type="module" src="journey-cinema.js?v=1"></script>
 </body>
 </html>
