@@ -220,6 +220,7 @@ const TITLES = {
 
 const VIDEOS = {
   childhood: { poster: 'assets/img/video-poster/childhood.webp', video: 'assets/video/childhood.mp4', title: 'CHILDHOOD TAPE' },
+  predebut: { poster: 'assets/img/video-poster/predebut.webp', video: 'assets/video/predebut.mp4', title: 'PREDEBUT DANCE FILM' },
   early: { poster: 'assets/img/video-poster/early.webp', video: 'assets/video/early.mp4', title: 'BLACK MAMBA / NEXT LEVEL' },
   rise: { poster: 'assets/img/video-poster/rise.webp', video: 'assets/video/rise.mp4', title: '2022 — 2023' },
   milestones: { poster: 'assets/img/video-poster/milestones.webp', video: 'assets/video/milestones.mp4', title: '2024 — 2025' },
@@ -392,7 +393,8 @@ function buildStage(s) {
       { x: -3.15, y: 2.05, z: 1.0, ry: Math.PI / 2, w: .78, h: .98 }, { x: -3.15, y: 2.05, z: 2.6, ry: Math.PI / 2, w: .78, h: .98 },
       { x: 3.17, y: 2.1, z: .9, ry: -Math.PI / 2, w: .78, h: .98 }
     ];
-    addFrames(g, IMG.predebut, positions);
+    videoScreen(g, VIDEOS.predebut, 1.05, .59, positions[0].x, positions[0].y, positions[0].z, 0);
+    addFrames(g, IMG.predebut.slice(1), positions.slice(1));
     // school bag, a chair and ceiling track lights
     box(g, .5, .62, .24, mat(0x3c5878, .8), 1.62, .34, -1.35, -.2); box(g, .46, .14, .3, mat(0x2d4054, .8), 1.62, .68, -1.35, -.2);
     addProp(g, 'Chair', 1.0, 0, -1.0, .96);
@@ -522,6 +524,7 @@ function buildStage(s) {
 
 const STAGE_VIDEO = [
   { src: 'assets/video/childhood.mp4', poster: 'assets/img/video-poster/childhood.webp', title: 'CHILDHOOD TAPE' },
+  { src: 'assets/video/predebut.mp4', poster: 'assets/img/video-poster/predebut.webp', title: 'PREDEBUT DANCE FILM' },
   { src: 'assets/video/early.mp4', poster: 'assets/img/video-poster/early.webp', title: 'BLACK MAMBA / NEXT LEVEL' },
   { src: 'assets/video/rise.mp4', poster: 'assets/img/video-poster/rise.webp', title: '2022 — 2023' },
   { src: 'assets/video/milestones.mp4', poster: 'assets/img/video-poster/milestones.webp', title: '2024 — 2025' },

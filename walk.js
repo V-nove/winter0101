@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import MUSEUM_HOTSPOTS from './assets/museum-hotspots.js?v=12';
+import MUSEUM_HOTSPOTS from './assets/museum-hotspots.js?v=13';
 
 const ROOM_ARTS = {};
 for (const [key, entries] of Object.entries(MUSEUM_HOTSPOTS)) ROOM_ARTS[key] = entries.map((entry) => entry.art);

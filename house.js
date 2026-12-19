@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import MUSEUM_HOTSPOTS from './assets/golden-hotspots.js?v=3';
+import MUSEUM_HOTSPOTS from './assets/golden-hotspots.js?v=4';
 
 const canvas = document.getElementById('museumCanvas');
 const app = document.getElementById('museumApp');
@@ -37,7 +37,7 @@ const audio = document.getElementById('museumAudio');
 const ROOMS = {
   now: { label: 'WINTER 现在 — THE GOLDEN ROOM', yaw: 0, pitch: 0.02, hint: '黑金展室：玻璃展柜、金色麦克风、侧墙金框和 SPARK 影像' },
   childhood: { label: 'WINTER 小时候', yaw: 0, pitch: 0.02, hint: '童年的玻璃展柜：玩偶、童年照和 CHILDHOOD TAPE' },
-  predebut: { label: 'WINTER 出道前', yaw: 0, pitch: 0.02, hint: '出道前：吉他、学校时期的照片和练功房' },
+  predebut: { label: 'WINTER 出道前', yaw: 0, pitch: 0.02, hint: '出道前：吉他、学校时期的照片和 PREDEBUT DANCE FILM' },
   early: { label: '2020—2021', yaw: 0, pitch: 0.02, hint: '第一次站上舞台：金色麦克风、BLACK MAMBA / NEXT LEVEL 和 FANCAM' },
   rise: { label: '2022—2023', yaw: 0, pitch: 0.02, hint: '音乐时期：耳机展柜、GIRLS / SPICY / DRAMA 和金框照片' },
   milestones: { label: '2024—2025', yaw: 0, pitch: 0.02, hint: '里程碑：唱片展柜、SUPERBEING / FIRST SNOW / BLUE HOUR' },
