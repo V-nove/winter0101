@@ -295,6 +295,11 @@ function corridor(fromZ, toZ) {
   box(g, 0.12, 2.85, len + 0.1, mat(0x0a090b, 0.65), -1.6, 1.42, zc);
   box(g, 0.12, 2.85, len + 0.1, mat(0x0a090b, 0.65), 1.6, 1.42, zc);
   for (const sx of [-1, 1]) box(g, 0.035, 0.035, len - 0.3, mat(0xe0ae63, 0.3, 0.2, 0xe0ae63, 2.0), sx * 1.42, 2.2, zc);
+  box(g, 0.05, 0.012, len - 0.2, mat(0xc59b5b, 0.4, 0.35), 0, 0.018, zc);
+  for (let zz = fromZ - 1.4; zz > toZ + .6; zz -= 1.8) {
+    for (const sx of [-1, 1]) box(g, 0.025, 0.35, 0.035, mat(0xd8ae6b, 0.3, 0.2, 0xd8ae6b, 1.7), sx * 1.53, 1.35, zz);
+  }
+  box(g, 0.035, 0.03, len - 0.4, mat(0xd8ae6b, 0.3, 0.2, 0xd8ae6b, 1.8), 0, 2.78, zc);
 }
 
 function addFrames(g, list, positions) {
@@ -354,6 +359,11 @@ function buildStage(s) {
     ];
     addFrames(g, IMG.childhood, positions);
     videoScreen(g, VIDEOS.childhood, 1.35, .76, 0, 3.17, -4.86, 0);
+    // string lights, bedside lamp and clouds outside the window
+    for (let i = 0; i < 15; i++) sph(g, .028, mat(0xffdf9b, .3, .2, 0xffc97a, 2.2), -3.3 + i * .46, 3.18 - Math.sin(i * .55) * .08, -4.82);
+    box(g, .52, .5, .45, mat(0xe8d8c1, .8), -1.25, .25, -2.85);
+    cyl(g, .15, .15, .05, mat(0x9b6a3e, .7), -1.25, .53, -2.85); cyl(g, .025, .025, .42, mat(0xd8b27a, .3, .6), -1.25, .76, -2.85); sph(g, .14, mat(0xffdf9b, .4, .2, 0xffc778, 2.4), -1.25, 1.02, -2.85);
+    for (const [cy, cz] of [[2.25, -1.9], [1.55, -1.15]]) for (const [dx, dz] of [[0, 0], [.15, .08], [-.14, .06]]) sph(g, .13, mat(0xffffff, .9, 0), 3.90, cy + dx * .35, cz + dz);
     pointLight(g, 0xffe2b0, 55, -2, 2.9, -2); pointLight(g, 0xfff1d4, 40, 2.6, 2.8, 1); pointLight(g, 0x9fc8ec, 35, 3.4, 2.5, -1.5);
   } else if (key === 'predebut') {
     roomShell(g, s, { wall: 0x7e9a83, wall2: 0x718b76, wains: 0x3f2d1d, trim: 0xc19a5b, floor: 0x35261a, ceil: 0xd7d2c1, cove: 0xe9dcc0 });
@@ -381,6 +391,10 @@ function buildStage(s) {
     ];
     videoScreen(g, VIDEOS.predebut, 1.05, .59, positions[0].x, positions[0].y, positions[0].z, 0);
     addFrames(g, IMG.predebut.slice(1), positions.slice(1));
+    // school bag, a chair and ceiling track lights
+    box(g, .5, .62, .24, mat(0x3c5878, .8), 2.75, .34, -.8, -.2); box(g, .46, .14, .3, mat(0x2d4054, .8), 2.75, .68, -.8, -.2);
+    box(g, .55, .08, .55, mat(0x8c6238, .55), 1.0, .48, -1.0); for (const [lx, lz] of [[.8, -1.2], [1.2, -1.2], [.8, -.8], [1.2, -.8]]) box(g, .06, .46, .06, mat(0x5c3e25, .6), lx, .23, lz);
+    for (let i = 0; i < 4; i++) { box(g, .06, .06, .75, mat(0xf0e3c1, .4, .2, 0xffd9a0, 1.4), -1.2 + i * .8, 3.02, -.8); }
     pointLight(g, 0xeaf4e8, 50, 0, 2.9, -2); pointLight(g, 0xffe8be, 35, 2.2, 2.6, 2); pointLight(g, 0xb7d8ff, 30, -1.5, 2.5, 1);
   } else if (key === 'early') {
     roomShell(g, s, { wall: 0x090c14, wall2: 0x080a11, wains: 0x11141b, trim: 0xb18b4d, floor: 0x08080a, ceil: 0x050507, cove: 0x4a70b8 });
@@ -401,6 +415,12 @@ function buildStage(s) {
     videoScreen(g, VIDEOS.early, 2.2, 1.24, 0, 4.55, -5.86, 0);
     // mic + light beams
     cyl(g, .03, .03, 1.55, mat(0xc8c8c8, .2, .9), 0, .78, -1.8); sph(g, .09, mat(0x222328, .3, .6), 0, 1.62, -1.8); cyl(g, .22, .22, .04, mat(0x1b1b1f, .2, .8), 0, .02, -1.8);
+    // stage monitors and light haze
+    for (const sx of [-3.7, 3.7]) { box(g, .72, .38, .48, mat(0x111219, .4, .3), sx, .28, .85); cyl(g, .18, .18, .025, mat(0x262832, .3, .4), sx, .3, .58, 24).rotation.x = Math.PI / 2; }
+    const hazeGeo = new THREE.BufferGeometry(); const hz = [];
+    for (let i = 0; i < 120; i++) hz.push((Math.random() - .5) * 7, .4 + Math.random() * 3.8, (Math.random() - .5) * 6);
+    hazeGeo.setAttribute('position', new THREE.Float32BufferAttribute(hz, 3));
+    g.add(new THREE.Points(hazeGeo, new THREE.PointsMaterial({ color: 0xbfd2ff, size: .07, transparent: true, opacity: .18, depthWrite: false, toneMapped: false })));
     pointLight(g, 0x6d7dbc, 50, 0, 5.0, 1); pointLight(g, 0xb54a7c, 45, -3.4, 3.2, -2); pointLight(g, 0x4a79c8, 45, 3.4, 3.2, -2);
   } else if (key === 'rise') {
     roomShell(g, s, { wall: 0x261735, wall2: 0x21132e, wains: 0x1b1026, trim: 0xbb965d, floor: 0x1b1026, ceil: 0x0b0810, cove: 0x9767d0 });
@@ -412,6 +432,9 @@ function buildStage(s) {
     videoScreen(g, VIDEOS.rise, 1.8, 1.01, 0, 3.42, -4.86, 0);
     const positions = [{ x: -2.1, y: 2.0, z: -4.86, w: .78, h: .98 }, { x: 2.1, y: 2.0, z: -4.86, w: .78, h: .98 }, { x: -3.9, y: 2.0, z: -1.2, ry: Math.PI / 2, w: .78, h: .98 }, { x: -3.9, y: 2.0, z: .8, ry: Math.PI / 2, w: .78, h: .98 }, { x: 3.9, y: 2.0, z: -.7, ry: -Math.PI / 2, w: .78, h: .98 }];
     addFrames(g, IMG.rise, positions);
+    // a monitor on the console and soft floor cables
+    box(g, .7, .32, .35, mat(0x0c0b11, .35, .3), -.9, .97, -3.16); cyl(g, .17, .17, .02, mat(0x2d2839, .3, .4), -.9, .98, -3.34, 24).rotation.x = Math.PI / 2;
+    for (let i = 0; i < 3; i++) cyl(g, .025, .025, 2.8, mat(0x0d0c12, .6, .2), -1.5 + i * .9, .035, -.3, 8).rotation.x = Math.PI / 2;
     pointLight(g, 0xc391ff, 55, 0, 3.2, 0); pointLight(g, 0xf1c071, 35, -2.3, 2.5, 1.4); pointLight(g, 0x8f6dff, 35, 2.3, 2.5, 1.4);
   } else if (key === 'milestones') {
     roomShell(g, s, { wall: 0x0b0a08, wall2: 0x0c0a08, wains: 0x21170e, trim: 0xd0a960, floor: 0x18120c, ceil: 0x070706, cove: 0xf0bf6a });
@@ -421,6 +444,10 @@ function buildStage(s) {
     addFrames(g, IMG.milestones, positions);
     sign(g, '2024 — 2025', 2.7, .3, 0, 3.6, -5.9, 0, '#d7b477', '600 120px Georgia');
     videoScreen(g, VIDEOS.milestones, 2.1, 1.18, 0, 4.55, -5.86, 0);
+    // chandelier and velvet rope posts
+    for (let i = 0; i < 10; i++) { const a = i * Math.PI * 2 / 10; sph(g, .075, mat(0xffdfa0, .3, .2, 0xffca7a, 2.6), Math.cos(a) * .58, 4.35 + Math.sin(a * 2) * .04, Math.sin(a) * .58 + .4); }
+    for (const sx of [-2.6, 2.6]) { cyl(g, .06, .06, 1.0, mat(0xc6a05a, .3, .7), sx, .5, -1.6); sph(g, .11, mat(0xd8b26a, .3, .7), sx, 1.05, -1.6); }
+    cyl(g, .035, .035, 5.2, mat(0x6b1522, .7, .1), 0, .78, -1.6).rotation.z = Math.PI / 2;
     pointLight(g, 0xffdf99, 65, 0, 4.4, 0); pointLight(g, 0xffcb7a, 35, -3, 2.8, -2); pointLight(g, 0xffcb7a, 35, 3, 2.8, -2);
   } else if (key === 'listening') {
     roomShell(g, s, { wall: 0x101b2a, wall2: 0x0d1623, wains: 0x0c1320, trim: 0xae8b54, floor: 0x0c1520, ceil: 0x06090f, cove: 0x6b92d6 });
@@ -435,6 +462,10 @@ function buildStage(s) {
     picture(g, IMG.listening[1], 1.35, 1.35, -4.36, 2.2, -1.0, Math.PI / 2);
     videoScreen(g, VIDEOS.listening, 2.15, 1.21, 4.36, 2.15, -2.9, -Math.PI / 2);
     sign(g, 'LISTENING', 2.0, .28, 0, 3.1, -5.4, 0, '#9ebbe8', '600 110px Georgia');
+    // throw blanket, a cup and a record shelf
+    box(g, 1.7, .035, .72, mat(0x50769a, .95), -1.9, .77, -2.15, .08);
+    cyl(g, .07, .07, .14, mat(0xe4d9c5, .6), 3.5, .9, -1.7, 16);
+    box(g, .12, .06, 2.1, mat(0x33251a, .5), -4.36, 2.65, 1.0); for (let i = 0; i < 5; i++) box(g, .06, .32, .26, mat([0x9d3d46, 0x3e6c9c, 0xc4a05d, 0x4b7a63, 0x80629d][i], .6), -4.27, 2.83, .1 + i * .42, .04);
     pointLight(g, 0xa9c5ff, 55, 0, 3.0, 0); pointLight(g, 0xffd28c, 35, 1.8, 2.2, 0); pointLight(g, 0x7b9fff, 30, -2.2, 2.1, -1);
   } else if (key === 'finale') {
     roomShell(g, s, { wall: 0x0d0a1c, wall2: 0x0b0817, wains: 0x151027, trim: 0xc49d58, floor: 0x0b0918, ceil: 0x05040c, cove: 0x9d83e6 });
@@ -452,6 +483,9 @@ function buildStage(s) {
     videoScreen(g, VIDEOS.finale, 2.6, 1.46, 3.3, 2.4, -5.86, 0);
     sign(g, 'THE WISH', 2.6, .36, 0, 4.75, -5.9, 0, '#e2c48e', '600 120px Georgia');
     for (const [x, y, z] of [[-4.5, 2.3, -3.2], [4.2, 3.1, -2.4], [-3.8, 1.8, 1.2], [3.6, 2.0, 1.3]]) sph(g, .16, mat(0xffdd9b, .4, .2, 0xffc874, 2.8), x, y, z);
+    // hanging lanterns and floating wish notes
+    for (const [lx, ly, lz, col] of [[-5.6, 4.4, -1.8, 0xffd48c], [5.4, 4.9, -2.2, 0xbfa7ff], [-4.2, 5.2, 1.0, 0xffe0a2], [4.6, 4.2, 1.2, 0xc5b2ff]]) { cyl(g, .008, .008, 1.0, mat(0x6c5b9b, .4, .4), lx, ly + .5, lz); sph(g, .2, mat(col, .4, .2, col, 2.2), lx, ly, lz); }
+    for (const [x, y, z] of [[-2.4, 3.4, -2.3], [2.0, 3.8, -2.0], [.7, 2.8, -2.8], [-.8, 4.3, -1.2], [3.2, 2.8, -1.0]]) box(g, .32, .2, .012, mat(0xf2e2b8, .8, .1, 0xffe6ab, .35), x, y, z, .2);
     pointLight(g, 0x9a86ff, 65, 0, 4.0, 0); pointLight(g, 0xffd48c, 45, -3.5, 2.5, -2); pointLight(g, 0x9f85ff, 40, 3.3, 2.5, -2);
   } else {
     roomShell(g, s, { wall: 0xdfe9f1, wall2: 0xd3e0e9, wains: 0xffffff, trim: 0xc4a46d, floor: 0xc5d6df, ceil: 0xffffff, cove: 0xffffff }, false);
@@ -464,6 +498,15 @@ function buildStage(s) {
     videoScreen(g, VIDEOS.now, 1.9, 1.07, 0, 3.45, -4.86, 0);
     sign(g, 'WINTER', 3.4, .6, 0, 4.58, -4.86, 0, '#846432', '600 150px Georgia');
     box(g, 5.8, .02, 3.2, mat(0xf6f8f9, .9), 0, .012, 0);
+    // tall frosted windows and snow drifts
+    for (const sx of [-1, 1]) {
+      const sm = new THREE.MeshBasicMaterial({ color: 0xb8d6ee, toneMapped: false });
+      plane(g, 2.35, 2.6, sm, sx * 4.96, 2.35, -1.7, sx > 0 ? -Math.PI / 2 : Math.PI / 2);
+      for (const fz of [-2.95, -2.25, -1.15, -.45]) box(g, .07, 2.85, .08, mat(0xffffff, .5, .2), sx * 4.88, 2.35, fz);
+      for (const fy of [.96, 3.74]) box(g, .08, .08, 2.65, mat(0xffffff, .5, .2), sx * 4.88, fy, -1.7);
+      for (const cz of [-3.15, -.25]) box(g, .15, 2.8, .3, mat(0x8eb8d3, .95), sx * 4.72, 2.25, cz);
+    }
+    for (const [rx, rz, rs] of [[-3.8, -2.8, 1.6], [3.6, -2.9, 1.5], [-2.9, 1.6, 1.2], [2.5, 2.0, 1.0]]) sph(g, .38, mat(0xffffff, .9, .0), rx, .12, rz, rs, .35, rs * .8);
     pointLight(g, 0xffffff, 80, 0, 4, 0); pointLight(g, 0xb6d4ef, 50, -3, 3, -1); pointLight(g, 0xffe0ae, 40, 3, 3, 1);
   }
   const keySpot = new THREE.SpotLight(0xffe7c5, 55, 34, Math.PI / 2.7, .7, 1.4);
