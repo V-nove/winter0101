@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>THE GOLDEN ROOM · WINTER 0101</title>
+  <title>WINTER 的 GOLDEN ROOM · 0101</title>
   <meta name="description" content="WINTER（金旼炡）0101 虚拟展馆：八个展厅，从童年、出道前，到 2026 的愿望。拖动环视，点击作品。">
   <meta name="theme-color" content="#03060b">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -11,6 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;1,6..96,400;1,6..96,500&family=Manrope:wght@300;400;500;600&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="museum.css?v=22">
+  <style id="golden-strip-style">#museumStrip .museum-room__thumb{width:44px;height:44px;border-radius:50%;overflow:hidden}#museumStrip .museum-room__thumb img{width:100%;height:100%;object-fit:cover;border-radius:50%}#museumStrip .museum-room{padding:.35rem .45rem}#museumStrip .museum-room__cn{font-size:.48rem}</style>
   <script type="importmap">
     {
       "imports": {
@@ -43,11 +44,21 @@
     <div class="museum-strip-hint" id="museumHint" aria-hidden="true">拖动环视 · 点击画框或视频</div>
     <div id="museumRoomLabel" class="museum-strip-hint" style="bottom:6.4rem;letter-spacing:.18em;color:#c9a15a"></div>
 
+    <nav class="museum-strip" id="museumStrip" aria-label="GOLDEN 房间切换" aria-hidden="true">
+      <button class="museum-room is-active" type="button" data-room="now"><span class="museum-room__thumb"><img src="assets/img/house-tour/thumbs/now.webp" alt=""></span><span class="museum-room__meta"><span class="museum-room__num">01</span><span class="museum-room__cn">现在</span></span></button>
+      <button class="museum-room" type="button" data-room="childhood"><span class="museum-room__thumb"><img src="assets/img/house-tour/thumbs/childhood.webp" alt=""></span><span class="museum-room__meta"><span class="museum-room__num">02</span><span class="museum-room__cn">小时候</span></span></button>
+      <button class="museum-room" type="button" data-room="predebut"><span class="museum-room__thumb"><img src="assets/img/house-tour/thumbs/predebut.webp" alt=""></span><span class="museum-room__meta"><span class="museum-room__num">03</span><span class="museum-room__cn">出道前</span></span></button>
+      <button class="museum-room" type="button" data-room="early"><span class="museum-room__thumb"><img src="assets/img/house-tour/thumbs/early.webp" alt=""></span><span class="museum-room__meta"><span class="museum-room__num">04</span><span class="museum-room__cn">2020—21</span></span></button>
+      <button class="museum-room" type="button" data-room="rise"><span class="museum-room__thumb"><img src="assets/img/house-tour/thumbs/rise.webp" alt=""></span><span class="museum-room__meta"><span class="museum-room__num">05</span><span class="museum-room__cn">2022—23</span></span></button>
+      <button class="museum-room" type="button" data-room="milestones"><span class="museum-room__thumb"><img src="assets/img/house-tour/thumbs/milestones.webp" alt=""></span><span class="museum-room__meta"><span class="museum-room__num">06</span><span class="museum-room__cn">2024—25</span></span></button>
+      <button class="museum-room" type="button" data-room="listening"><span class="museum-room__thumb"><img src="assets/img/house-tour/thumbs/listening.webp" alt=""></span><span class="museum-room__meta"><span class="museum-room__num">07</span><span class="museum-room__cn">聆听室</span></span></button>
+      <button class="museum-room" type="button" data-room="finale"><span class="museum-room__thumb"><img src="assets/img/house-tour/thumbs/finale.webp" alt=""></span><span class="museum-room__meta"><span class="museum-room__num">08</span><span class="museum-room__cn">2026</span></span></button>
+    </nav>
     <section class="museum-gate" id="museumGate" aria-labelledby="museumGateTitle">
       <div class="museum-gate__inner">
         <p class="museum-gate__eyebrow">WINTER · 0101 — THE GOLDEN ROOM</p>
         <h1 class="museum-gate__title" id="museumGateTitle">THE <em>GOLDEN</em><br>ROOM</h1>
-        <p class="museum-gate__desc">按 GOLDEN 的暗金 360 展馆质感先做一间：黑金墙、镜面大理石地板、金线、聚光灯、玻璃展柜和金色麦克风。<br>视角比之前近一圈，先看这一间的质感和距离。</p>
+        <p class="museum-gate__desc">按 GOLDEN 的暗金 360 展馆风格做了八间：WINTER 现在 / 小时候 / 出道前 / 2020—2021 / 2022—2023 / 2024—2025 / 聆听室 / 2026。<br>底部圆环切房间；每间都是暗墙、镜面地板、金色展柜、聚光灯和近视角。</p>
         <div class="museum-gate__actions">
           <button class="museum-btn museum-btn--primary" id="museumEnter" type="button" disabled>
             <span>进入展馆</span>
@@ -107,6 +118,6 @@
     <p class="museum-noscript">这个虚拟展馆需要启用 JavaScript 与 WebGL。</p>
   </noscript>
 
-  <script type="module" src="house.js?v=10"></script>
+  <script type="module" src="house.js?v=11"></script>
 </body>
 </html>

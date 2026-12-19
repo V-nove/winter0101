@@ -35,11 +35,25 @@ const playerClose = document.getElementById('museumPlayerClose');
 const audio = document.getElementById('museumAudio');
 
 const ROOMS = {
-  now: { label: 'WINTER 现在 — THE GOLDEN ROOM', yaw: 0, pitch: 0.02, hint: '黑金展室：玻璃展柜、金色麦克风、侧墙金框和 SPARK 影像' }
+  now: { label: 'WINTER 现在 — THE GOLDEN ROOM', yaw: 0, pitch: 0.02, hint: '黑金展室：玻璃展柜、金色麦克风、侧墙金框和 SPARK 影像' },
+  childhood: { label: 'WINTER 小时候', yaw: 0, pitch: 0.02, hint: '童年的玻璃展柜：玩偶、童年照和 CHILDHOOD TAPE' },
+  predebut: { label: 'WINTER 出道前', yaw: 0, pitch: 0.02, hint: '出道前：吉他、学校时期的照片和 PREDEBUT DANCE FILM' },
+  early: { label: '2020—2021', yaw: 0, pitch: 0.02, hint: '第一次站上舞台：金色麦克风、BLACK MAMBA / NEXT LEVEL 和 FANCAM' },
+  rise: { label: '2022—2023', yaw: 0, pitch: 0.02, hint: '音乐时期：耳机展柜、GIRLS / SPICY / DRAMA 和金框照片' },
+  milestones: { label: '2024—2025', yaw: 0, pitch: 0.02, hint: '里程碑：唱片展柜、SUPERBEING / FIRST SNOW / BLUE HOUR' },
+  listening: { label: '聆听室', yaw: 0, pitch: 0.02, hint: '聆听室：SPARK / BLUE / SADDLE UP 三张封面、耳机和唱片' },
+  finale: { label: '2026', yaw: 0, pitch: 0.02, hint: '2026 星室：许愿星和 THE WISH；点画框或视频' }
 };
 
 const PANO_SOURCES = {
-  now: { desktop: 'assets/img/house-tour/golden-now.webp?v=2', mobile: 'assets/img/house-tour/mobile/golden-now.webp?v=2' }
+  now: { desktop: 'assets/img/house-tour/golden-now.webp?v=2', mobile: 'assets/img/house-tour/mobile/golden-now.webp?v=2' },
+  childhood: { desktop: 'assets/img/house-tour/golden-childhood.webp?v=1', mobile: 'assets/img/house-tour/mobile/golden-childhood.webp?v=1' },
+  predebut: { desktop: 'assets/img/house-tour/golden-predebut.webp?v=1', mobile: 'assets/img/house-tour/mobile/golden-predebut.webp?v=1' },
+  early: { desktop: 'assets/img/house-tour/golden-early.webp?v=1', mobile: 'assets/img/house-tour/mobile/golden-early.webp?v=1' },
+  rise: { desktop: 'assets/img/house-tour/golden-rise.webp?v=1', mobile: 'assets/img/house-tour/mobile/golden-rise.webp?v=1' },
+  milestones: { desktop: 'assets/img/house-tour/golden-milestones.webp?v=1', mobile: 'assets/img/house-tour/mobile/golden-milestones.webp?v=1' },
+  listening: { desktop: 'assets/img/house-tour/golden-listening.webp?v=1', mobile: 'assets/img/house-tour/mobile/golden-listening.webp?v=1' },
+  finale: { desktop: 'assets/img/house-tour/golden-finale.webp?v=1', mobile: 'assets/img/house-tour/mobile/golden-finale.webp?v=1' }
 };
 const USE_MOBILE_PANO = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 820;
 
