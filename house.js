@@ -35,17 +35,11 @@ const playerClose = document.getElementById('museumPlayerClose');
 const audio = document.getElementById('museumAudio');
 
 const ROOMS = {
-  foyer: { label: 'FOYER — 门厅', yaw: 0, pitch: 0.055, hint: '点双开门进入主楼梯厅 · 镜头会先推近' },
-  hall: { label: 'MAIN STAIR HALL — 主楼梯厅', yaw: 2.58, pitch: 0.055, hint: '转动画面找门 · 点门去客厅或图书室 · 不会直接跳房间' },
-  drawing: { label: 'DRAWING ROOM — 客厅', yaw: 1.92, pitch: 0.055, hint: '点画框或视频 · 点门回主楼梯厅' },
-  library: { label: 'LIBRARY — 图书室', yaw: -1.36, pitch: 0.055, hint: '点画框或视频 · 点门回主楼梯厅' }
+  drawing: { label: 'DRAWING ROOM — 客厅', yaw: 0, pitch: 0.02, hint: '拖动环视 · 点画框或视频' }
 };
 
 const PANO_SOURCES = {
-  foyer: { desktop: 'assets/img/house-tour/foyer.webp?v=2', mobile: 'assets/img/house-tour/mobile/foyer.webp?v=2' },
-  hall: { desktop: 'assets/img/house-tour/hall.webp?v=2', mobile: 'assets/img/house-tour/mobile/hall.webp?v=2' },
-  drawing: { desktop: 'assets/img/house-tour/drawing.webp?v=2', mobile: 'assets/img/house-tour/mobile/drawing.webp?v=2' },
-  library: { desktop: 'assets/img/house-tour/library.webp?v=2', mobile: 'assets/img/house-tour/mobile/library.webp?v=2' }
+  drawing: { desktop: 'assets/img/house-tour/drawing-clean.webp?v=1', mobile: 'assets/img/house-tour/mobile/drawing-clean.webp?v=1' }
 };
 const USE_MOBILE_PANO = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 820;
 
@@ -61,7 +55,7 @@ let camera = null;
 let currentTexture = null;
 let hotspots = {};
 let hotspotElements = [];
-let currentRoom = 'foyer';
+let currentRoom = 'drawing';
 let entered = false;
 let transitioning = false;
 let dragging = false;
@@ -550,11 +544,11 @@ async function boot() {
   camera.rotation.order = 'YXZ';
 
   await loadHotspots();
-  currentTexture = await loadPano('foyer');
+  currentTexture = await loadPano('drawing');
   scene.background = currentTexture;
-  resetCamera('foyer');
+  resetCamera('drawing');
   updateRoomUI();
-  setHotspots('foyer');
+  setHotspots('drawing');
   ready = true;
   if (loader) loader.classList.add('is-hidden');
   if (enterBtn) enterBtn.disabled = false;
