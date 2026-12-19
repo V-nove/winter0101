@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { GLTFLoader } from './assets/vendor/GLTFLoader.js';
 
 const canvas = document.getElementById('journeyCanvas');
 const gate = document.getElementById('journeyGate');
@@ -330,6 +331,12 @@ function pointLight(g, color, intensity, x, y, z, dist = 18) {
   halo(g, color, x, y, z, 1.2, .22); return l;
 }
 
+function addProp(g, name, x, y, z, scale = 1, ry = 0, rx = 0, rz = 0) {
+  const src = PROP_TEMPLATES[name]; if (!src) return null;
+  const o = src.clone(true); o.position.set(x, y, z); o.scale.setScalar(scale); o.rotation.set(rx, ry, rz);
+  o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); g.add(o); return o;
+}
+
 function buildStage(s) {
   const g = new THREE.Group(); g.position.z = s.center; scene.add(g);
   const key = s.key;
@@ -341,8 +348,7 @@ function buildStage(s) {
     box(g, 1.2, 0.18, 1.45, mat(0x76a9cc, 0.9), -2.5, 0.78, -2.5, Math.PI / 2);
     box(g, 0.42, 0.15, 1.0, mat(0xffffff, 0.9), -3.25, 0.78, -2.2);
     box(g, 0.12, 1.0, 1.35, mat(0xc8a46a, 0.65), -3.72, 0.55, -2.2);
-    sph(g, 0.24, mat(0x9b6a3e, 0.95), -2.6, 0.95, -2.8, 1, 0.9, 1);
-    sph(g, 0.16, mat(0x9b6a3e, 0.95), -2.6, 1.2, -2.8, 1, 1.2, 1);
+    addProp(g, 'Teddy', -2.6, .87, -2.8, .5, .12);
     // a small star mobile above the bed
     for (const [mx, mz, my] of [[-3.1, -2.5, 2.8], [-2.6, -2.0, 3.0], [-2.1, -2.6, 2.75], [-2.7, -2.9, 2.6]]) {
       box(g, 0.012, 0.7, 0.012, mat(0x6d9bbd, 0.4, 0.4), mx, my - .35, mz);
@@ -388,7 +394,7 @@ function buildStage(s) {
     // desk + guitar
     box(g, 1.7, .1, .8, mat(0x8c6238, .55), 1.7, .8, -2.0); for (const x of [.95, 2.45]) for (const z of [-2.25, -1.75]) box(g, .07, .78, .07, mat(0x5c3e25, .6), x, .38, z);
     for (let i = 0; i < 3; i++) box(g, .5, .06, .34, mat([0xba4a48, 0x3d6e88, 0xb08a3e][i], .7), 1.35 + i * .3, .88 + i * .06, -2.0, .15);
-    box(g, .18, 1.25, .08, mat(0xc19a5b, .3, .6), -2.1, .95, -2.4, -.25); box(g, .42, .5, .12, mat(0x9d6b3c, .7), -2.02, -.05, -2.4, -.25);
+    addProp(g, 'Guitar', -2.25, .01, -2.45, .95, .18, 0, -.08);
     const positions = [
       { x: -2.1, y: 2.05, z: -5.36, w: .78, h: .98 }, { x: 2.1, y: 2.05, z: -5.36, w: .78, h: .98 },
       { x: -3.15, y: 2.05, z: 1.0, ry: Math.PI / 2, w: .78, h: .98 }, { x: -3.15, y: 2.05, z: 2.6, ry: Math.PI / 2, w: .78, h: .98 },
@@ -419,7 +425,7 @@ function buildStage(s) {
     addFrames(g, IMG.early, positions);
     videoScreen(g, VIDEOS.early, 2.2, 1.24, 0, 4.55, -5.86, 0);
     // mic + light beams
-    cyl(g, .03, .03, 1.55, mat(0xc8c8c8, .2, .9), 0, .78, -1.8); sph(g, .09, mat(0x222328, .3, .6), 0, 1.62, -1.8); cyl(g, .22, .22, .04, mat(0x1b1b1f, .2, .8), 0, .02, -1.8);
+    addProp(g, 'Microphone', 0, .02, -1.8, .94);
     // stage monitors and light haze
     for (const sx of [-3.7, 3.7]) { box(g, .72, .38, .48, mat(0x111219, .4, .3), sx, .28, .85); cyl(g, .18, .18, .025, mat(0x262832, .3, .4), sx, .3, .58, 24).rotation.x = Math.PI / 2; }
     const hazeGeo = new THREE.BufferGeometry(); const hz = [];
@@ -462,6 +468,7 @@ function buildStage(s) {
     box(g, 2.0, .72, .65, mat(0x161b23, .4, .25), 2.3, .38, -1.7); box(g, 2.1, .07, .76, mat(0x6d5637, .35, .5), 2.3, .78, -1.7);
     cyl(g, .025, .025, 1.0, mat(0x9b7b45, .3, .7), 3.25, 1.25, -1.7); sph(g, .2, mat(0xffdf9b, .4, .2, 0xffcc7d, 1.8), 3.25, 1.82, -1.7);
     cyl(g, .35, .35, .04, mat(0x060607, .25, .4), 2.1, .84, -1.7); cyl(g, .12, .12, .045, mat(0x8aa6bb, .4, .3), 2.1, .86, -1.7);
+    addProp(g, 'Headphones', 2.08, .855, -1.66, .62, .35);
     picture(g, IMG.listening[0], 1.35, 1.35, -2.6, 2.35, -5.36, 0);
     picture(g, IMG.listening[2], 1.35, 1.35, 2.6, 2.35, -5.36, 0);
     picture(g, IMG.listening[1], 1.35, 1.35, -4.36, 2.2, -1.0, Math.PI / 2);
@@ -535,6 +542,11 @@ const STAGE_VIDEO = [
   { src: 'assets/video/spark.mp4', poster: 'assets/img/video-poster/entrance.webp', title: 'SPARK — OFFICIAL MV' }
 ];
 
+let PROP_TEMPLATES = {};
+try {
+  const propGltf = await new GLTFLoader().loadAsync('./assets/models/journey-props.glb');
+  propGltf.scene.traverse(o => { if (o.name && ['Teddy', 'Guitar', 'Headphones', 'Microphone'].includes(o.name)) PROP_TEMPLATES[o.name] = o; });
+} catch (err) { console.warn('journey props fallback', err); }
 const stageObjs = STAGES.map(buildStage);
 for (let i = 0; i < STAGES.length - 1; i++) {
   const a = STAGES[i], b = STAGES[i + 1];
