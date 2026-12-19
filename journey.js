@@ -343,12 +343,8 @@ function buildStage(s) {
   if (key === 'childhood') {
     roomShell(g, s, { wall: 0x9cbdd2, wall2: 0x8fb2c8, wains: 0xf0e9dd, trim: 0xd0aa6a, floor: 0xb9855c, ceil: 0xf4efe5, cove: 0xffe5b3 });
     // bed
-    box(g, 2.2, 0.45, 1.25, mat(0xf2eadf, 0.85), -2.6, 0.28, -2.2);
-    box(g, 1.2, 0.24, 2.05, mat(0xf2eadf, 0.9), -2.5, 0.62, -2.2, Math.PI / 2);
-    box(g, 1.2, 0.18, 1.45, mat(0x76a9cc, 0.9), -2.5, 0.78, -2.5, Math.PI / 2);
-    box(g, 0.42, 0.15, 1.0, mat(0xffffff, 0.9), -3.25, 0.78, -2.2);
-    box(g, 0.12, 1.0, 1.35, mat(0xc8a46a, 0.65), -3.72, 0.55, -2.2);
-    addProp(g, 'Teddy', -2.6, .87, -2.8, .5, .12);
+    addProp(g, 'Bed', -2.6, 0, -2.2, 1.0);
+    addProp(g, 'Teddy', -2.55, .80, -2.55, .46, .12);
     // a small star mobile above the bed
     for (const [mx, mz, my] of [[-3.1, -2.5, 2.8], [-2.6, -2.0, 3.0], [-2.1, -2.6, 2.75], [-2.7, -2.9, 2.6]]) {
       box(g, 0.012, 0.7, 0.012, mat(0x6d9bbd, 0.4, 0.4), mx, my - .35, mz);
@@ -373,7 +369,7 @@ function buildStage(s) {
     // string lights, bedside lamp and clouds outside the window
     for (let i = 0; i < 15; i++) sph(g, .028, mat(0xffdf9b, .3, .2, 0xffc97a, 2.2), -3.3 + i * .46, 3.18 - Math.sin(i * .55) * .08, -4.82);
     box(g, .52, .5, .45, mat(0xe8d8c1, .8), -1.25, .25, -2.85);
-    cyl(g, .15, .15, .05, mat(0x9b6a3e, .7), -1.25, .53, -2.85); cyl(g, .025, .025, .42, mat(0xd8b27a, .3, .6), -1.25, .76, -2.85); sph(g, .14, mat(0xffdf9b, .4, .2, 0xffc778, 2.4), -1.25, 1.02, -2.85);
+    addProp(g, 'TableLamp', -1.25, .50, -2.85, .68);
     for (const [cy, cz] of [[2.25, -1.9], [1.55, -1.15]]) for (const [dx, dz] of [[0, 0], [.15, .08], [-.14, .06]]) sph(g, .13, mat(0xffffff, .9, 0), 3.90, cy + dx * .35, cz + dz);
     pointLight(g, 0xffe2b0, 55, -2, 2.9, -2); pointLight(g, 0xfff1d4, 40, 2.6, 2.8, 1); pointLight(g, 0x9fc8ec, 35, 3.4, 2.5, -1.5);
   } else if (key === 'predebut') {
@@ -392,8 +388,7 @@ function buildStage(s) {
       box(g, .03, .12, .55, mat(0x1b2226, .3, .3), 3.44, 1.25, zz);
     }
     // desk + guitar
-    box(g, 1.7, .1, .8, mat(0x8c6238, .55), 1.7, .8, -2.0); for (const x of [.95, 2.45]) for (const z of [-2.25, -1.75]) box(g, .07, .78, .07, mat(0x5c3e25, .6), x, .38, z);
-    for (let i = 0; i < 3; i++) box(g, .5, .06, .34, mat([0xba4a48, 0x3d6e88, 0xb08a3e][i], .7), 1.35 + i * .3, .88 + i * .06, -2.0, .15);
+    addProp(g, 'Desk', 1.7, 0, -2.0, 1.0);
     addProp(g, 'Guitar', -2.25, .01, -2.45, .95, .18, 0, -.08);
     const positions = [
       { x: -2.1, y: 2.05, z: -5.36, w: .78, h: .98 }, { x: 2.1, y: 2.05, z: -5.36, w: .78, h: .98 },
@@ -404,7 +399,7 @@ function buildStage(s) {
     addFrames(g, IMG.predebut.slice(1), positions.slice(1));
     // school bag, a chair and ceiling track lights
     box(g, .5, .62, .24, mat(0x3c5878, .8), 2.75, .34, -.8, -.2); box(g, .46, .14, .3, mat(0x2d4054, .8), 2.75, .68, -.8, -.2);
-    box(g, .55, .08, .55, mat(0x8c6238, .55), 1.0, .48, -1.0); for (const [lx, lz] of [[.8, -1.2], [1.2, -1.2], [.8, -.8], [1.2, -.8]]) box(g, .06, .46, .06, mat(0x5c3e25, .6), lx, .23, lz);
+    addProp(g, 'Chair', 1.0, 0, -1.0, .96);
     for (let i = 0; i < 4; i++) { box(g, .06, .06, .75, mat(0xf0e3c1, .4, .2, 0xffd9a0, 1.4), -1.2 + i * .8, 3.02, -.8); }
     pointLight(g, 0xeaf4e8, 50, 0, 2.9, -2); pointLight(g, 0xffe8be, 35, 2.2, 2.6, 2); pointLight(g, 0xb7d8ff, 30, -1.5, 2.5, 1);
   } else if (key === 'early') {
@@ -436,7 +431,7 @@ function buildStage(s) {
   } else if (key === 'rise') {
     roomShell(g, s, { wall: 0x261735, wall2: 0x21132e, wains: 0x1b1026, trim: 0xbb965d, floor: 0x1b1026, ceil: 0x0b0810, cove: 0x9767d0 });
     // speakers
-    for (const sx of [-1, 1]) { box(g, .62, 1.3, .55, mat(0x09080c, .35, .35), sx * 2.8, .68, -2.2); cyl(g, .2, .2, .03, mat(0x22212a, .3, .5), sx * 2.8, .8, -2.5, 24).rotation.x = Math.PI / 2; cyl(g, .14, .14, .03, mat(0x22212a, .3, .5), sx * 2.8, .42, -2.5, 24).rotation.x = Math.PI / 2; }
+    for (const sx of [-1, 1]) addProp(g, 'Speaker', sx * 2.8, 0, -2.2, 1.08);
     // console
     box(g, 2.2, .65, .85, mat(0x111019, .4, .35), 0, .45, -3.3); box(g, 2.3, .07, .95, mat(0x3c2a45, .3, .45), 0, .82, -3.3);
     for (let i = 0; i < 9; i++) sph(g, .05, mat([0xe4b064, 0xe36c8e, 0x7f9ce7][i % 3], .2, .2, [0xe4b064, 0xe36c8e, 0x7f9ce7][i % 3], 1.5), -.86 + i * .215, .9, -3.12);
@@ -464,9 +459,9 @@ function buildStage(s) {
     roomShell(g, s, { wall: 0x101b2a, wall2: 0x0d1623, wains: 0x0c1320, trim: 0xae8b54, floor: 0x0c1520, ceil: 0x06090f, cove: 0x6b92d6 });
     addProp(g, 'Sofa', -1.7, 0, -2.25, 1.0);
     box(g, 2.0, .72, .65, mat(0x161b23, .4, .25), 2.3, .38, -1.7); box(g, 2.1, .07, .76, mat(0x6d5637, .35, .5), 2.3, .78, -1.7);
-    cyl(g, .025, .025, 1.0, mat(0x9b7b45, .3, .7), 3.25, 1.25, -1.7); sph(g, .2, mat(0xffdf9b, .4, .2, 0xffcc7d, 1.8), 3.25, 1.82, -1.7);
-    cyl(g, .35, .35, .04, mat(0x060607, .25, .4), 2.1, .84, -1.7); cyl(g, .12, .12, .045, mat(0x8aa6bb, .4, .3), 2.1, .86, -1.7);
-    addProp(g, 'Headphones', 2.08, .855, -1.66, .62, .35);
+    addProp(g, 'TableLamp', 3.25, .815, -1.7, .85);
+    addProp(g, 'RecordPlayer', 2.05, .815, -1.7, 1.0);
+    addProp(g, 'Headphones', -2.4, .68, -2.1, .5, .4);
     picture(g, IMG.listening[0], 1.35, 1.35, -2.6, 2.35, -5.36, 0);
     picture(g, IMG.listening[2], 1.35, 1.35, 2.6, 2.35, -5.36, 0);
     picture(g, IMG.listening[1], 1.35, 1.35, -4.36, 2.2, -1.0, Math.PI / 2);
@@ -542,7 +537,7 @@ const STAGE_VIDEO = [
 let PROP_TEMPLATES = {};
 try {
   const propGltf = await new GLTFLoader().loadAsync('./assets/models/journey-props.glb');
-  propGltf.scene.traverse(o => { if (o.name && ['Teddy', 'Guitar', 'Headphones', 'Microphone', 'Sofa'].includes(o.name)) PROP_TEMPLATES[o.name] = o; });
+  propGltf.scene.traverse(o => { if (o.name && ['Teddy', 'Guitar', 'Headphones', 'Microphone', 'Sofa', 'Bed', 'Desk', 'Chair', 'Speaker', 'RecordPlayer', 'TableLamp'].includes(o.name)) PROP_TEMPLATES[o.name] = o; });
 } catch (err) { console.warn('journey props fallback', err); }
 const stageObjs = STAGES.map(buildStage);
 for (let i = 0; i < STAGES.length - 1; i++) {
