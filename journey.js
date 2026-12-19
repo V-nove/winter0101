@@ -344,12 +344,7 @@ function buildStage(s) {
     roomShell(g, s, { wall: 0x9cbdd2, wall2: 0x8fb2c8, wains: 0xf0e9dd, trim: 0xd0aa6a, floor: 0xb9855c, ceil: 0xf4efe5, cove: 0xffe5b3 });
     // bed
     addProp(g, 'Bed', -2.6, 0, -2.2, 1.0);
-    addProp(g, 'Teddy', -2.55, .80, -2.55, .46, .12);
-    // a small star mobile above the bed
-    for (const [mx, mz, my] of [[-3.1, -2.5, 2.8], [-2.6, -2.0, 3.0], [-2.1, -2.6, 2.75], [-2.7, -2.9, 2.6]]) {
-      box(g, 0.012, 0.7, 0.012, mat(0x6d9bbd, 0.4, 0.4), mx, my - .35, mz);
-      sph(g, .09, mat(0xffe3a6, .4, .2, 0xffd68a, 2.0), mx, my - .75, mz);
-    }
+    addProp(g, 'Teddy', -2.95, .74, -2.3, .62, .16);
     // window
     const sky = new THREE.MeshBasicMaterial({ color: 0xb8d8ee, toneMapped: false });
     plane(g, 1.8, 2.0, sky, 3.94, 1.75, -1.7, -Math.PI / 2);
@@ -368,9 +363,8 @@ function buildStage(s) {
     videoScreen(g, VIDEOS.childhood, 1.35, .76, 0, 3.17, -4.86, 0);
     // string lights, bedside lamp and clouds outside the window
     for (let i = 0; i < 15; i++) sph(g, .028, mat(0xffdf9b, .3, .2, 0xffc97a, 2.2), -3.3 + i * .46, 3.18 - Math.sin(i * .55) * .08, -4.82);
-    box(g, .52, .5, .45, mat(0xe8d8c1, .8), -1.25, .25, -2.85);
-    addProp(g, 'TableLamp', -1.25, .50, -2.85, .68);
-    for (const [cy, cz] of [[2.25, -1.9], [1.55, -1.15]]) for (const [dx, dz] of [[0, 0], [.15, .08], [-.14, .06]]) sph(g, .13, mat(0xffffff, .9, 0), 3.90, cy + dx * .35, cz + dz);
+    box(g, .52, .5, .45, mat(0xe8d8c1, .8), -3.22, .25, -1.12);
+    addProp(g, 'TableLamp', -3.22, .50, -1.12, .62);
     pointLight(g, 0xffe2b0, 55, -2, 2.9, -2); pointLight(g, 0xfff1d4, 40, 2.6, 2.8, 1); pointLight(g, 0x9fc8ec, 35, 3.4, 2.5, -1.5);
   } else if (key === 'predebut') {
     roomShell(g, s, { wall: 0x7e9a83, wall2: 0x718b76, wains: 0x3f2d1d, trim: 0xc19a5b, floor: 0x35261a, ceil: 0xd7d2c1, cove: 0xe9dcc0 });
