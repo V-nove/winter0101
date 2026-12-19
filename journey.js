@@ -462,9 +462,7 @@ function buildStage(s) {
     pointLight(g, 0xffdf99, 65, 0, 4.4, 0); pointLight(g, 0xffcb7a, 35, -3, 2.8, -2); pointLight(g, 0xffcb7a, 35, 3, 2.8, -2);
   } else if (key === 'listening') {
     roomShell(g, s, { wall: 0x101b2a, wall2: 0x0d1623, wains: 0x0c1320, trim: 0xae8b54, floor: 0x0c1520, ceil: 0x06090f, cove: 0x6b92d6 });
-    box(g, 3.2, .42, 1.1, mat(0x1c3349, .88), -1.7, .44, -2.2); box(g, 3.2, .8, .25, mat(0x1c3349, .9), -1.7, .9, -2.72);
-    for (const x of [-2.9, -.5]) box(g, .22, .6, 1.05, mat(0x1c3349, .88), x, .65, -2.2);
-    for (const x of [-2.5, -.7]) box(g, .8, .25, .72, mat(0x2c4a64, .9), x, .68, -2.2);
+    addProp(g, 'Sofa', -1.7, 0, -2.25, 1.0);
     box(g, 2.0, .72, .65, mat(0x161b23, .4, .25), 2.3, .38, -1.7); box(g, 2.1, .07, .76, mat(0x6d5637, .35, .5), 2.3, .78, -1.7);
     cyl(g, .025, .025, 1.0, mat(0x9b7b45, .3, .7), 3.25, 1.25, -1.7); sph(g, .2, mat(0xffdf9b, .4, .2, 0xffcc7d, 1.8), 3.25, 1.82, -1.7);
     cyl(g, .35, .35, .04, mat(0x060607, .25, .4), 2.1, .84, -1.7); cyl(g, .12, .12, .045, mat(0x8aa6bb, .4, .3), 2.1, .86, -1.7);
@@ -475,7 +473,6 @@ function buildStage(s) {
     videoScreen(g, VIDEOS.listening, 2.15, 1.21, 4.36, 2.15, -2.9, -Math.PI / 2);
     sign(g, 'LISTENING', 2.0, .28, 0, 3.1, -5.4, 0, '#9ebbe8', '600 110px Georgia');
     // throw blanket, a cup and a record shelf
-    box(g, 1.7, .035, .72, mat(0x50769a, .95), -1.9, .77, -2.15, .08);
     cyl(g, .07, .07, .14, mat(0xe4d9c5, .6), 3.5, .9, -1.7, 16);
     box(g, .12, .06, 2.1, mat(0x33251a, .5), -4.36, 2.65, 1.0); for (let i = 0; i < 5; i++) box(g, .06, .32, .26, mat([0x9d3d46, 0x3e6c9c, 0xc4a05d, 0x4b7a63, 0x80629d][i], .6), -4.27, 2.83, .1 + i * .42, .04);
     pointLight(g, 0xa9c5ff, 55, 0, 3.0, 0); pointLight(g, 0xffd28c, 35, 1.8, 2.2, 0); pointLight(g, 0x7b9fff, 30, -2.2, 2.1, -1);
@@ -545,7 +542,7 @@ const STAGE_VIDEO = [
 let PROP_TEMPLATES = {};
 try {
   const propGltf = await new GLTFLoader().loadAsync('./assets/models/journey-props.glb');
-  propGltf.scene.traverse(o => { if (o.name && ['Teddy', 'Guitar', 'Headphones', 'Microphone'].includes(o.name)) PROP_TEMPLATES[o.name] = o; });
+  propGltf.scene.traverse(o => { if (o.name && ['Teddy', 'Guitar', 'Headphones', 'Microphone', 'Sofa'].includes(o.name)) PROP_TEMPLATES[o.name] = o; });
 } catch (err) { console.warn('journey props fallback', err); }
 const stageObjs = STAGES.map(buildStage);
 for (let i = 0; i < STAGES.length - 1; i++) {
