@@ -359,7 +359,7 @@ function buildStage(s) {
     roomShell(g, s, { wall: 0x9cbdd2, wall2: 0x8fb2c8, wains: 0xf0e9dd, trim: 0xd0aa6a, floor: 0xb9855c, ceil: 0xf4efe5, cove: 0xffe5b3 });
     // bed
     addPH(g, 'Bed', -2.6, 0, -2.2, { width: 2.16, height: 1.05, depth: 1.2 }) || addProp(g, 'Bed', -2.6, 0, -2.2, 1.0);
-    addPH(g, 'Teddy', -2.95, .74, -2.3, { height: .60, ry: .16 }) || addProp(g, 'Teddy', -2.95, .74, -2.3, .62, .16);
+    addPH(g, 'Teddy', -2.95, .475, -2.3, { height: .60, ry: .16 }) || addProp(g, 'Teddy', -2.95, .475, -2.3, .62, .16);
     // window
     const sky = new THREE.MeshBasicMaterial({ color: 0xb8d8ee, toneMapped: false });
     plane(g, 1.8, 2.0, sky, 3.94, 1.75, -1.7, -Math.PI / 2);
