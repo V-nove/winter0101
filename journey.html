@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;1,6..96,400;1,6..96,500&family=Manrope:wght@300;400;500;600&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="journey.css?v=1">
+  <link rel="stylesheet" href="journey.css?v=2">
   <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.min.js"}}</script>
 </head>
 <body class="journey-body">
@@ -29,6 +29,7 @@
       <p id="journeyLine">她还不是 WINTER 的时候。</p>
     </div>
 
+    <button class="journey-back is-hidden" id="journeyBack" type="button" aria-label="回上一间">← 上一间</button>
     <div class="journey-controls">
       <div class="journey-progress" id="journeyProgress" aria-label="时间线进度"></div>
       <div class="journey-nextwrap">
@@ -46,8 +47,15 @@
         <p class="journey-gate__hint">拖动画面环视 · 点击发光的门点继续 · 建议横屏</p>
       </div>
     </section>
+    <div class="journey-modal" id="journeyModal" aria-hidden="true">
+      <div class="journey-modal__box" role="dialog" aria-modal="true" aria-label="展品详情">
+        <button class="journey-modal__close" id="journeyModalClose" type="button" aria-label="关闭">×</button>
+        <img id="journeyModalImg" alt="">
+        <div class="journey-modal__copy"><p>WINTER · 0101</p><h2 id="journeyModalTitle"></h2></div>
+      </div>
+    </div>
     <div class="journey-loader" id="journeyLoader"><span>正在布置她的人生…</span></div>
   </main>
-  <script type="module" src="journey.js?v=1"></script>
+  <script type="module" src="journey.js?v=2"></script>
 </body>
 </html>

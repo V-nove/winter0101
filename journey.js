@@ -11,6 +11,11 @@ const kickerEl = document.getElementById('journeyKicker');
 const titleEl = document.getElementById('journeyTitle');
 const lineEl = document.getElementById('journeyLine');
 const chapterEl = document.getElementById('journeyChapter');
+const backBtn = document.getElementById('journeyBack');
+const modal = document.getElementById('journeyModal');
+const modalImg = document.getElementById('journeyModalImg');
+const modalTitle = document.getElementById('journeyModalTitle');
+const modalClose = document.getElementById('journeyModalClose');
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -74,6 +79,7 @@ function picture(g, url, w, h, x, y, z, ry = 0) {
   }
   const m = new THREE.MeshBasicMaterial({ map: tex(url), toneMapped: false });
   plane(root, w, h, m, 0, 0, 0.04);
+  root.userData.art = { src: url, title: TITLES[url] || 'WINTER' };
   return root;
 }
 function sign(g, text, w, h, x, y, z, ry = 0, color = '#e7cf9d', font = '600 120px Georgia') {
@@ -95,6 +101,43 @@ const IMG = {
   listening: ['assets/img/spark-cover.webp', 'assets/img/solo-blue.webp', 'assets/img/solo-saddle.webp'],
   finale: ['assets/img/gallery-the-wish.webp'],
   now: ['assets/img/hero-winter.webp', 'assets/img/about-winter.webp', 'assets/img/gallery-stage-wide.webp']
+};
+
+
+const TITLES = {
+  'assets/img/archive/child-teddy.webp': 'TEDDY',
+  'assets/img/archive/child-1.webp': 'ELEMENTARY SCHOOL',
+  'assets/img/archive/child-a.webp': 'CHILDHOOD',
+  'assets/img/archive/child-2.webp': 'GRADUATION',
+  'assets/img/archive/child-table.webp': 'LITTLE KIM MINJEONG',
+  'assets/img/archive/child-toddler.webp': 'TODDLER',
+  'assets/img/archive/child-dance.webp': 'LITTLE DANCER',
+  'assets/img/archive/child-guitar.webp': 'GUITAR',
+  'assets/img/archive/child-predebut.webp': 'BEFORE DEBUT',
+  'assets/img/archive/child-kid.webp': 'KIM MINJEONG',
+  'assets/img/archive/child-sweater.webp': 'AFTER SCHOOL',
+  'assets/img/archive/child-uniform.webp': 'SCHOOL DAYS',
+  'assets/img/archive/era-2020-a.webp': 'BLACK MAMBA',
+  'assets/img/archive/era-2020-b.webp': 'BLACK MAMBA',
+  'assets/img/archive/era-2021-a.webp': 'NEXT LEVEL',
+  'assets/img/archive/era-2021-c.webp': 'FOREVER',
+  'assets/img/archive/era-2022-a.webp': 'GIRLS',
+  'assets/img/archive/era-2022-b.webp': 'GIRLS',
+  'assets/img/archive/era-2023-a.webp': 'WELCOME TO MY WORLD',
+  'assets/img/archive/era-2023-c.webp': 'SPICY',
+  'assets/img/archive/era-2023-d.webp': 'DRAMA',
+  'assets/img/archive/era-2024-a.webp': 'SUPERBEING',
+  'assets/img/gallery-first-snow.webp': 'FIRST SNOW',
+  'assets/img/gallery-stage-blue.webp': 'BLUE HOUR',
+  'assets/img/archive/era-2025-a.webp': 'SUPERPOP KOREA',
+  'assets/img/gallery-daylight.webp': 'DAYLIGHT',
+  'assets/img/spark-cover.webp': 'Spark',
+  'assets/img/solo-blue.webp': 'BLUE',
+  'assets/img/solo-saddle.webp': 'Saddle Up',
+  'assets/img/gallery-the-wish.webp': 'THE WISH',
+  'assets/img/hero-winter.webp': 'WINTER',
+  'assets/img/about-winter.webp': 'ABOUT WINTER',
+  'assets/img/gallery-stage-wide.webp': 'STAGE LIGHT'
 };
 
 const STAGES = [
@@ -330,7 +373,7 @@ STAGES.forEach((s, i) => {
 
 let stage = 0, entered = false, moving = false;
 let lookYaw = 0, lookPitch = 0, dragging = false, dragged = false, lastX = 0, lastY = 0;
-let moveStart = 0, moveFrom = 0, moveTo = 0, moveYFrom = 1.6, moveYTo = 1.6;
+let moveStart = 0, moveFrom = 0, moveTo = 0, moveYFrom = 1.6, moveYTo = 1.6, moveTarget = 0;
 let currentRing = null;
 
 function stopPosition(i) { const s = STAGES[i]; return { x: 0, y: s.camY, z: s.center + 2.25 }; }
@@ -343,20 +386,27 @@ function updateUI() {
   kickerEl.textContent = s.kicker; titleEl.textContent = s.title; lineEl.textContent = s.line;
   [...progressEl.querySelectorAll('button')].forEach((b, i) => { b.classList.toggle('is-active', i === stage); b.classList.toggle('is-past', i < stage); });
   currentRing = stageObjs[stage].ring;
-  nextBtn.classList.toggle('is-hidden', !!s.last);
-  nextHint.textContent = s.last ? '走到现在了 · 故事还在继续' : '点击发光门点 · 继续往前走';
+  nextBtn.classList.toggle('is-hidden', !!s.last || moving);
+  backBtn.classList.toggle('is-hidden', stage === 0 || moving);
+  nextHint.textContent = s.last ? '走到现在了 · 故事还在继续' : '点击发光门点或画框 · 继续往前走';
   chapterEl.classList.remove('is-show'); requestAnimationFrame(() => chapterEl.classList.add('is-show'));
+}
+function moveToStage(target) {
+  if (!entered || moving || target < 0 || target >= STAGES.length || target === stage) return;
+  moving = true; moveTarget = target; nextBtn.classList.add('is-hidden'); backBtn.classList.add('is-hidden');
+  moveFrom = camera.position.z; moveTo = stopPosition(target).z; moveYFrom = camera.position.y; moveYTo = STAGES[target].camY; moveStart = performance.now();
 }
 function advance() {
   if (!entered || moving) return;
-  if (STAGES[stage].last) {
-    stage = 0; moving = false; setStageCamera(0); updateUI(); return;
-  }
-  moving = true; nextBtn.classList.add('is-hidden');
-  moveFrom = camera.position.z; moveTo = stopPosition(stage + 1).z; moveYFrom = camera.position.y; moveYTo = STAGES[stage + 1].camY; moveStart = performance.now();
+  if (STAGES[stage].last) return;
+  moveToStage(stage + 1);
+}
+function goBack() {
+  if (!entered || moving || stage === 0) return;
+  moveToStage(stage - 1);
 }
 function finishMove() {
-  moving = false; stage += 1; setStageCamera(stage); updateUI();
+  moving = false; stage = moveTarget; setStageCamera(stage); updateUI();
 }
 function render() {
   requestAnimationFrame(render);
@@ -401,13 +451,29 @@ function onMove(e) {
 function onUp(e) {
   if (!dragging) return; dragging = false; canvas.classList.remove('is-dragging');
   if (dragged) return;
-  if (moving || !currentRing) return;
+  if (moving) return;
   const rect = canvas.getBoundingClientRect(); const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1, ny = -((e.clientY - rect.top) / rect.height) * 2 + 1;
   const ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2(nx, ny), camera);
-  if (ray.intersectObject(currentRing.hit, false).length) advance();
+  // picture in the current room first
+  const group = stageObjs[stage].group;
+  const hits = ray.intersectObjects([group], true);
+  for (const hit of hits) {
+    let o = hit.object;
+    while (o) { if (o.userData && o.userData.art) { openArt(o.userData.art); return; } o = o.parent; }
+  }
+  if (currentRing && ray.intersectObject(currentRing.hit, false).length) advance();
 }
+function openArt(art) {
+  modalImg.src = art.src; modalImg.alt = art.title || ''; modalTitle.textContent = art.title || '';
+  modal.classList.add('is-open'); modal.setAttribute('aria-hidden', 'false');
+}
+function closeArt() { modal.classList.remove('is-open'); modal.setAttribute('aria-hidden', 'true'); }
 canvas.addEventListener('pointerdown', onDown); window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp);
 nextBtn.addEventListener('click', advance);
+backBtn.addEventListener('click', goBack);
+modalClose.addEventListener('click', closeArt);
+modal.addEventListener('click', (e) => { if (e.target === modal) closeArt(); });
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeArt(); });
 
 setStageCamera(0); updateUI(); resize(); renderer.render(scene, camera);
 setTimeout(() => { loader.classList.add('is-hidden'); enterBtn.disabled = false; }, 500);
