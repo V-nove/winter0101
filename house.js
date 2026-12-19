@@ -35,15 +35,15 @@ const playerClose = document.getElementById('museumPlayerClose');
 const audio = document.getElementById('museumAudio');
 
 const ROOMS = {
-  hall: { label: 'MAIN STAIR HALL — 主楼梯厅', yaw: 0, pitch: 0.02, hint: '拖动画面找两侧门 · 点客厅或图书室的门' },
-  drawing: { label: 'DRAWING ROOM — 客厅', yaw: 0, pitch: 0.02, hint: '点画框或视频 · 转身点门回主楼梯厅' },
-  library: { label: 'LIBRARY — 图书室', yaw: 0, pitch: 0.02, hint: '点画框或视频 · 转身点门回主楼梯厅' }
+  hall: { label: "WINTER'S HOUSE — 主楼梯厅", yaw: 0, pitch: 0.02, hint: '她的玩偶、礼物、气球和 0101 都在这栋房子里 · 转动找两侧门' },
+  drawing: { label: 'LITTLE WINTER — 客厅', yaw: 0, pitch: 0.02, hint: '她的童年照、玩偶、吉他、气球和雪球 · 点画框或视频' },
+  library: { label: "WINTER'S ARCHIVE — 图书室", yaw: 0, pitch: 0.02, hint: '她的专辑、耳机、唱片、信和吉他 · 点画框或视频' }
 };
 
 const PANO_SOURCES = {
-  hall: { desktop: 'assets/img/house-tour/hall-clean.webp?v=1', mobile: 'assets/img/house-tour/mobile/hall-clean.webp?v=1' },
-  drawing: { desktop: 'assets/img/house-tour/drawing-clean.webp?v=1', mobile: 'assets/img/house-tour/mobile/drawing-clean.webp?v=1' },
-  library: { desktop: 'assets/img/house-tour/library-clean.webp?v=1', mobile: 'assets/img/house-tour/mobile/library-clean.webp?v=1' }
+  hall: { desktop: 'assets/img/house-tour/hall-clean.webp?v=2', mobile: 'assets/img/house-tour/mobile/hall-clean.webp?v=2' },
+  drawing: { desktop: 'assets/img/house-tour/drawing-clean.webp?v=2', mobile: 'assets/img/house-tour/mobile/drawing-clean.webp?v=2' },
+  library: { desktop: 'assets/img/house-tour/library-clean.webp?v=2', mobile: 'assets/img/house-tour/mobile/library-clean.webp?v=2' }
 };
 const USE_MOBILE_PANO = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 820;
 
