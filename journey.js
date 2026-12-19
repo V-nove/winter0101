@@ -17,7 +17,6 @@ const modalImg = document.getElementById('journeyModalImg');
 const modalTitle = document.getElementById('journeyModalTitle');
 const modalClose = document.getElementById('journeyModalClose');
 const modalVideo = document.getElementById('journeyModalVideo');
-const videoBtn = document.getElementById('journeyVideo');
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -84,6 +83,16 @@ function picture(g, url, w, h, x, y, z, ry = 0) {
   root.userData.art = { src: url, title: TITLES[url] || 'WINTER' };
   return root;
 }
+
+function videoScreen(g, v, w, h, x, y, z, ry = 0) {
+  const root = picture(g, v.poster, w, h, x, y, z, ry);
+  root.userData.art = { src: v.poster, title: v.title, video: v.video };
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(w * .13, 32), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .48, depthWrite: false, toneMapped: false }));
+  disc.position.set(0, 0, 0.065); root.add(disc);
+  sign(root, '▶', w * .16, Math.min(h * .5, w * .16), 0, 0, 0.075, 0, '#ffffff', '600 150px Georgia');
+  return root;
+}
+
 function sign(g, text, w, h, x, y, z, ry = 0, color = '#e7cf9d', font = '600 120px Georgia') {
   const c = document.createElement('canvas'); c.width = 1024; c.height = Math.round(1024 * h / w);
   const ctx = c.getContext('2d'); ctx.fillStyle = 'rgba(0,0,0,0)'; ctx.fillRect(0, 0, c.width, c.height);
@@ -140,6 +149,18 @@ const TITLES = {
   'assets/img/hero-winter.webp': 'WINTER',
   'assets/img/about-winter.webp': 'ABOUT WINTER',
   'assets/img/gallery-stage-wide.webp': 'STAGE LIGHT'
+};
+
+
+const VIDEOS = {
+  childhood: { poster: 'assets/img/video-poster/childhood.webp', video: 'assets/video/childhood.mp4', title: 'CHILDHOOD TAPE' },
+  predebut: { poster: 'assets/img/video-poster/predebut.webp', video: 'assets/video/predebut.mp4', title: 'PREDEBUT DANCE FILM' },
+  early: { poster: 'assets/img/video-poster/early.webp', video: 'assets/video/early.mp4', title: 'BLACK MAMBA / NEXT LEVEL' },
+  rise: { poster: 'assets/img/video-poster/rise.webp', video: 'assets/video/rise.mp4', title: '2022 — 2023' },
+  milestones: { poster: 'assets/img/video-poster/milestones.webp', video: 'assets/video/milestones.mp4', title: '2024 — 2025' },
+  listening: { poster: 'assets/img/video-poster/listening.webp', video: 'assets/video/listening.mp4', title: 'LISTENING ROOM' },
+  finale: { poster: 'assets/img/video-poster/finale.webp', video: 'assets/video/finale.mp4', title: 'THE WISH' },
+  now: { poster: 'assets/img/video-poster/entrance.webp', video: 'assets/video/spark.mp4', title: 'SPARK — OFFICIAL MV' }
 };
 
 const STAGES = [
@@ -255,7 +276,7 @@ function buildStage(s) {
       { x: 3.9, y: 2.0, z: 2.2, ry: -Math.PI / 2, w: .8, h: 1.0 }
     ];
     addFrames(g, IMG.childhood, positions);
-    sign(g, 'LITTLE WINTER', 2.3, .32, 0, 3.05, -4.9, 0, '#385166', '600 110px Georgia');
+    videoScreen(g, VIDEOS.childhood, 1.35, .76, 0, 3.17, -4.86, 0);
     pointLight(g, 0xffe2b0, 55, -2, 2.9, -2); pointLight(g, 0xfff1d4, 40, 2.6, 2.8, 1); pointLight(g, 0x9fc8ec, 35, 3.4, 2.5, -1.5);
   } else if (key === 'predebut') {
     roomShell(g, s, { wall: 0x7e9a83, wall2: 0x718b76, wains: 0x3f2d1d, trim: 0xc19a5b, floor: 0x35261a, ceil: 0xd7d2c1, cove: 0xe9dcc0 });
@@ -279,8 +300,8 @@ function buildStage(s) {
       { x: -3.15, y: 2.05, z: 1.0, ry: Math.PI / 2, w: .78, h: .98 }, { x: -3.15, y: 2.05, z: 2.6, ry: Math.PI / 2, w: .78, h: .98 },
       { x: 3.17, y: 2.1, z: .9, ry: -Math.PI / 2, w: .78, h: .98 }
     ];
-    addFrames(g, IMG.predebut, positions);
-    sign(g, 'BEFORE DEBUT', 2.1, .28, 0, 3.02, -5.4, 0, '#314a39', '600 110px Georgia');
+    videoScreen(g, VIDEOS.predebut, 1.05, .59, positions[0].x, positions[0].y, positions[0].z, 0);
+    addFrames(g, IMG.predebut.slice(1), positions.slice(1));
     pointLight(g, 0xeaf4e8, 50, 0, 2.9, -2); pointLight(g, 0xffe8be, 35, 2.2, 2.6, 2); pointLight(g, 0xb7d8ff, 30, -1.5, 2.5, 1);
   } else if (key === 'early') {
     roomShell(g, s, { wall: 0x090c14, wall2: 0x080a11, wains: 0x11141b, trim: 0xb18b4d, floor: 0x08080a, ceil: 0x050507, cove: 0x4a70b8 });
@@ -296,6 +317,7 @@ function buildStage(s) {
     // frames
     const positions = [{ x: 3.0, y: 2.1, z: -5.86, w: 1.05, h: 1.3 }, { x: 5.9, y: 2.1, z: -1.6, ry: -Math.PI / 2, w: 1.0, h: 1.25 }, { x: 5.9, y: 2.1, z: .7, ry: -Math.PI / 2, w: 1.0, h: 1.25 }, { x: -5.9, y: 2.1, z: 1.6, ry: Math.PI / 2, w: 1.0, h: 1.25 }];
     addFrames(g, IMG.early, positions);
+    videoScreen(g, VIDEOS.early, 2.2, 1.24, 0, 4.55, -5.86, 0);
     // mic + light beams
     cyl(g, .03, .03, 1.55, mat(0xc8c8c8, .2, .9), 0, .78, -1.8); sph(g, .09, mat(0x222328, .3, .6), 0, 1.62, -1.8); cyl(g, .22, .22, .04, mat(0x1b1b1f, .2, .8), 0, .02, -1.8);
     pointLight(g, 0x6d7dbc, 50, 0, 5.0, 1); pointLight(g, 0xb54a7c, 45, -3.4, 3.2, -2); pointLight(g, 0x4a79c8, 45, 3.4, 3.2, -2);
@@ -308,7 +330,7 @@ function buildStage(s) {
     // console
     box(g, 2.2, .65, .85, mat(0x111019, .4, .35), 0, .45, -3.3); box(g, 2.3, .07, .95, mat(0x3c2a45, .3, .45), 0, .82, -3.3);
     for (let i = 0; i < 9; i++) sph(g, .05, mat([0xe4b064, 0xe36c8e, 0x7f9ce7][i % 3], .2, .2, [0xe4b064, 0xe36c8e, 0x7f9ce7][i % 3], 1.5), -.86 + i * .215, .9, -3.12);
-    sign(g, 'STAGE', 1.8, .35, 0, 3.25, -4.88, 0, '#e1b979', '600 130px Georgia');
+    videoScreen(g, VIDEOS.rise, 1.8, 1.01, 0, 3.42, -4.86, 0);
     const positions = [{ x: -2.1, y: 2.0, z: -4.86, w: .78, h: .98 }, { x: 2.1, y: 2.0, z: -4.86, w: .78, h: .98 }, { x: -3.62, y: 2.0, z: -1.2, ry: Math.PI / 2, w: .78, h: .98 }, { x: -3.62, y: 2.0, z: .8, ry: Math.PI / 2, w: .78, h: .98 }, { x: 3.62, y: 2.0, z: -.7, ry: -Math.PI / 2, w: .78, h: .98 }];
     addFrames(g, IMG.rise, positions);
     pointLight(g, 0xc391ff, 55, 0, 3.2, 0); pointLight(g, 0xf1c071, 35, -2.3, 2.5, 1.4); pointLight(g, 0x8f6dff, 35, 2.3, 2.5, 1.4);
@@ -319,6 +341,7 @@ function buildStage(s) {
     const positions = [{ x: -2.1, y: 2.15, z: -5.86, w: .92, h: 1.15 }, { x: 2.1, y: 2.15, z: -5.86, w: .92, h: 1.15 }, { x: -4.86, y: 2.15, z: -1.1, ry: Math.PI / 2, w: .92, h: 1.15 }, { x: -4.86, y: 2.15, z: 1.0, ry: Math.PI / 2, w: .92, h: 1.15 }, { x: 4.86, y: 2.15, z: -.1, ry: -Math.PI / 2, w: .92, h: 1.15 }];
     addFrames(g, IMG.milestones, positions);
     sign(g, '2024 — 2025', 2.7, .3, 0, 3.6, -5.9, 0, '#d7b477', '600 120px Georgia');
+    videoScreen(g, VIDEOS.milestones, 2.1, 1.18, 0, 4.55, -5.86, 0);
     pointLight(g, 0xffdf99, 65, 0, 4.4, 0); pointLight(g, 0xffcb7a, 35, -3, 2.8, -2); pointLight(g, 0xffcb7a, 35, 3, 2.8, -2);
   } else if (key === 'listening') {
     roomShell(g, s, { wall: 0x101b2a, wall2: 0x0d1623, wains: 0x0c1320, trim: 0xae8b54, floor: 0x0c1520, ceil: 0x06090f, cove: 0x6b92d6 });
@@ -327,7 +350,11 @@ function buildStage(s) {
     for (const x of [-2.5, -.7]) box(g, .8, .25, .72, mat(0x2c4a64, .9), x, .68, -2.2);
     box(g, 2.0, .72, .65, mat(0x161b23, .4, .25), 2.3, .38, -1.7); box(g, 2.1, .07, .76, mat(0x6d5637, .35, .5), 2.3, .78, -1.7);
     cyl(g, .35, .35, .04, mat(0x060607, .25, .4), 2.1, .84, -1.7); cyl(g, .12, .12, .045, mat(0x8aa6bb, .4, .3), 2.1, .86, -1.7);
-    for (const x of [-2.2, 0, 2.2]) picture(g, IMG.listening[Math.round((x + 2.2) / 2.2)], 1.35, 1.35, x, 2.35, -5.36, 0);
+    picture(g, IMG.listening[0], 1.35, 1.35, -2.6, 2.35, -5.36, 0);
+    picture(g, IMG.listening[2], 1.35, 1.35, 2.6, 2.35, -5.36, 0);
+    picture(g, IMG.listening[1], 1.35, 1.35, -4.36, 2.2, -1.0, Math.PI / 2);
+    videoScreen(g, VIDEOS.listening, 2.15, 1.21, 4.36, 2.15, -2.9, -Math.PI / 2);
+    sign(g, 'LISTENING', 2.0, .28, 0, 3.1, -5.4, 0, '#9ebbe8', '600 110px Georgia');
     pointLight(g, 0xa9c5ff, 55, 0, 3.0, 0); pointLight(g, 0xffd28c, 35, 1.8, 2.2, 0); pointLight(g, 0x7b9fff, 30, -2.2, 2.1, -1);
   } else if (key === 'finale') {
     roomShell(g, s, { wall: 0x0d0a1c, wall2: 0x0b0817, wains: 0x151027, trim: 0xc49d58, floor: 0x0b0918, ceil: 0x05040c, cove: 0x9d83e6 });
@@ -340,7 +367,8 @@ function buildStage(s) {
     starGeo.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3));
     const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xf6e4b2, size: .045, transparent: true, opacity: .95, toneMapped: false })); g.add(stars);
     sph(g, .8, mat(0xe8dcc0, .8, 0, 0xe8dcc0, .7), -3.6, 4.7, -4.5);
-    picture(g, IMG.finale[0], 2.7, 3.4, 0, 2.4, -5.86, 0);
+    picture(g, IMG.finale[0], 2.6, 3.25, -3.3, 2.4, -5.86, 0);
+    videoScreen(g, VIDEOS.finale, 2.6, 1.46, 3.3, 2.4, -5.86, 0);
     sign(g, 'THE WISH', 2.6, .36, 0, 4.75, -5.9, 0, '#e2c48e', '600 120px Georgia');
     for (const [x, y, z] of [[-4.5, 2.3, -3.2], [4.2, 3.1, -2.4], [-3.8, 1.8, 1.2], [3.6, 2.0, 1.3]]) sph(g, .16, mat(0xffdd9b, .4, .2, 0xffc874, 2.8), x, y, z);
     pointLight(g, 0x9a86ff, 65, 0, 4.0, 0); pointLight(g, 0xffd48c, 45, -3.5, 2.5, -2); pointLight(g, 0x9f85ff, 40, 3.3, 2.5, -2);
@@ -351,7 +379,8 @@ function buildStage(s) {
     for (let i = 0; i < 500; i++) a.push((Math.random() - .5) * 11, Math.random() * 5, (Math.random() - .5) * 9);
     sg.setAttribute('position', new THREE.Float32BufferAttribute(a, 3));
     g.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffffff, size: .025, transparent: true, opacity: .75, toneMapped: false })));
-    picture(g, IMG.now[0], 2.2, 2.7, -2.3, 2.0, -4.86, 0); picture(g, IMG.now[1], 1.4, 1.7, 2.7, 2.0, -4.86, 0); picture(g, IMG.now[2], 1.5, 1.0, .4, 3.1, -4.86, 0);
+    picture(g, IMG.now[0], 2.2, 2.7, -2.3, 2.0, -4.86, 0); picture(g, IMG.now[1], 1.4, 1.7, 2.7, 2.0, -4.86, 0);
+    videoScreen(g, VIDEOS.now, 1.9, 1.07, 0, 3.45, -4.86, 0);
     sign(g, 'WINTER', 3.4, .6, 0, 4.2, -4.86, 0, '#846432', '600 150px Georgia');
     box(g, 5.8, .02, 3.2, mat(0xf6f8f9, .9), 0, .012, 0);
     pointLight(g, 0xffffff, 80, 0, 4, 0); pointLight(g, 0xb6d4ef, 50, -3, 3, -1); pointLight(g, 0xffe0ae, 40, 3, 3, 1);
@@ -495,7 +524,6 @@ function closeArt() {
 canvas.addEventListener('pointerdown', onDown); window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp);
 nextBtn.addEventListener('click', advance);
 backBtn.addEventListener('click', goBack);
-videoBtn.addEventListener('click', () => { const v = STAGE_VIDEO[stage]; if (v) openArt({ title: v.title, src: v.poster, video: v.src }); });
 modalClose.addEventListener('click', closeArt);
 modal.addEventListener('click', (e) => { if (e.target === modal) closeArt(); });
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeArt(); });
