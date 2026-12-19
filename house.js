@@ -42,10 +42,10 @@ const ROOMS = {
 };
 
 const PANO_SOURCES = {
-  foyer: { desktop: 'assets/img/house-tour/foyer.webp?v=1', mobile: 'assets/img/house-tour/mobile/foyer.webp?v=1' },
-  hall: { desktop: 'assets/img/house-tour/hall.webp?v=1', mobile: 'assets/img/house-tour/mobile/hall.webp?v=1' },
-  drawing: { desktop: 'assets/img/house-tour/drawing.webp?v=1', mobile: 'assets/img/house-tour/mobile/drawing.webp?v=1' },
-  library: { desktop: 'assets/img/house-tour/library.webp?v=1', mobile: 'assets/img/house-tour/mobile/library.webp?v=1' }
+  foyer: { desktop: 'assets/img/house-tour/foyer.webp?v=2', mobile: 'assets/img/house-tour/mobile/foyer.webp?v=2' },
+  hall: { desktop: 'assets/img/house-tour/hall.webp?v=2', mobile: 'assets/img/house-tour/mobile/hall.webp?v=2' },
+  drawing: { desktop: 'assets/img/house-tour/drawing.webp?v=2', mobile: 'assets/img/house-tour/mobile/drawing.webp?v=2' },
+  library: { desktop: 'assets/img/house-tour/library.webp?v=2', mobile: 'assets/img/house-tour/mobile/library.webp?v=2' }
 };
 const USE_MOBILE_PANO = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 820;
 
