@@ -21,12 +21,15 @@ const modalClose = document.getElementById('journeyModalClose');
 const modalVideo = document.getElementById('journeyModalVideo');
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+let dprCap = Math.min(window.devicePixelRatio || 1, 2);
+let currentDpr = dprCap;
+renderer.setPixelRatio(currentDpr);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = .95;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x030305);
@@ -548,7 +551,7 @@ const STAGE_VIDEO = [
 let PROP_TEMPLATES = {};
 let PH_TEMPLATES = {};
 try {
-  const propGltf = await new GLTFLoader().loadAsync('./assets/models/journey-props.glb');
+  const propGltf = await new GLTFLoader().loadAsync('./assets/models/journey-props.glb?v=26');
   propGltf.scene.traverse(o => { if (o.name && ['Teddy', 'Guitar', 'Headphones', 'Microphone', 'Sofa', 'Bed', 'Desk', 'Chair', 'Speaker', 'RecordPlayer', 'TableLamp', 'StageMonitor', 'StudioConsole'].includes(o.name)) PROP_TEMPLATES[o.name] = o; });
 } catch (err) { console.warn('journey props fallback', err); }
 const PH_SOURCES = {
@@ -587,6 +590,15 @@ function setStageCamera(i) {
   const p = stopPosition(i); camera.position.set(p.x, p.y, p.z); lookYaw = 0; lookPitch = 0;
   camera.rotation.set(0, 0, 0, 'YXZ');
 }
+function updateStageVisibility() {
+  stageObjs.forEach((o, i) => {
+    const activeLight = (i === stage) || (moving && i === moveTarget);
+    const near = Math.abs(i - stage) <= 1 || (moving && (i === moveTarget || Math.abs(i - moveTarget) <= 1));
+    o.group.visible = near;
+    o.group.traverse((child) => { if (child.isLight) child.visible = activeLight; });
+  });
+  renderer.shadowMap.needsUpdate = true;
+}
 function updateUI() {
   const s = STAGES[stage];
   kickerEl.textContent = s.kicker; titleEl.textContent = s.title; lineEl.textContent = s.line;
@@ -596,13 +608,14 @@ function updateUI() {
   backBtn.classList.toggle('is-hidden', stage === 0 || moving);
   nextHint.textContent = s.last ? '走到现在了 · 故事还在继续' : '点击发光门点或画框 · 继续往前走';
   stageObjs.forEach((o, i) => { if (o.keySpot) o.keySpot.castShadow = (i === stage); });
+  updateStageVisibility();
   if (s.last) { auto = false; clearTimeout(autoTimer); }
   autoBtn.classList.toggle('is-on', auto); autoBtn.textContent = auto ? '自动参观：开' : '自动参观：关';
   chapterEl.classList.remove('is-show'); requestAnimationFrame(() => chapterEl.classList.add('is-show'));
 }
 function moveToStage(target) {
   if (!entered || moving || target < 0 || target >= STAGES.length || target === stage) return;
-  moving = true; moveTarget = target; nextBtn.classList.add('is-hidden'); backBtn.classList.add('is-hidden');
+  moving = true; moveTarget = target; nextBtn.classList.add('is-hidden'); backBtn.classList.add('is-hidden'); updateStageVisibility();
   moveFrom = camera.position.z; moveTo = stopPosition(target).z; moveYFrom = camera.position.y; moveYTo = STAGES[target].camY; moveStart = performance.now();
 }
 function advance() {
@@ -618,9 +631,12 @@ function finishMove() {
   moving = false; stage = moveTarget; setStageCamera(stage); updateUI();
   scheduleAuto();
 }
-function render() {
+let lastRender = 0, perfTime = 0, perfFrames = 0;
+function render(now = performance.now()) {
   requestAnimationFrame(render);
-  const now = performance.now();
+  if (!moving && !dragging && (modal.classList.contains('is-open') || now - lastRender < 30)) return;
+  const prevRender = lastRender;
+  lastRender = now;
   if (moving) {
     const t = Math.min(1, (now - moveStart) / 3600);
     const e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -638,6 +654,16 @@ function render() {
     if (ring) { const s = 1 + Math.sin(t * 2.2) * 0.06; ring.ring.scale.setScalar(s); ring.pulse.scale.setScalar(1 + (Math.sin(t * 1.7) + 1) * 0.18); ring.pulse.material.opacity = .25 + (Math.sin(t * 1.7) + 1) * .2; }
   }
   renderer.render(scene, camera);
+  const frameDt = now - prevRender;
+  if ((moving || dragging) && frameDt < 200) {
+    perfTime += frameDt; perfFrames++;
+    if (perfTime > 1000) {
+      const fps = perfFrames * 1000 / perfTime;
+      if (fps < 42 && currentDpr > 1) { currentDpr = Math.max(1, currentDpr - .2); renderer.setPixelRatio(currentDpr); renderer.setSize(window.innerWidth, window.innerHeight, false); }
+      else if (fps > 57 && currentDpr < dprCap) { currentDpr = Math.min(dprCap, currentDpr + .1); renderer.setPixelRatio(currentDpr); renderer.setSize(window.innerWidth, window.innerHeight, false); }
+      perfTime = 0; perfFrames = 0;
+    }
+  }
 }
 
 function resize() {
