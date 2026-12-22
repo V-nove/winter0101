@@ -934,57 +934,6 @@
     liked: 'winter0101:liked:v1'
   };
   const ICON_SET = new Set(['snow', 'star', 'moon']);
-  const SEED_WISHES = [
-    {
-      id: 'seed-1',
-      name: '一位 MY',
-      message: '生日快乐，希望你一直健康、开心。',
-      icon: 'snow',
-      likes: 26,
-      createdAt: Date.UTC(2026, 11, 12, 10, 0, 0)
-    },
-    {
-      id: 'seed-2',
-      name: '@snowlight',
-      message: 'Thank you for your music and stages. Happy birthday, Winter!',
-      icon: 'star',
-      likes: 17,
-      createdAt: Date.UTC(2026, 11, 10, 15, 30, 0)
-    },
-    {
-      id: 'seed-3',
-      name: '冬天见',
-      message: '新的一岁，舞台顺利，也好好休息。',
-      icon: 'moon',
-      likes: 12,
-      createdAt: Date.UTC(2026, 11, 8, 9, 0, 0)
-    },
-    {
-      id: 'seed-4',
-      name: '初雪',
-      message: '生日快乐，旼炡。会继续听你唱歌的。',
-      icon: 'snow',
-      likes: 31,
-      createdAt: Date.UTC(2026, 11, 5, 20, 10, 0)
-    },
-    {
-      id: 'seed-5',
-      name: '별',
-      message: '생일 축하해요! 항상 건강하고 행복하세요.',
-      icon: 'star',
-      likes: 21,
-      createdAt: Date.UTC(2026, 11, 3, 13, 45, 0)
-    },
-    {
-      id: 'seed-6',
-      name: '0101',
-      message: '新的一年也顺顺利利，生日快乐。',
-      icon: 'star',
-      likes: 9,
-      createdAt: Date.UTC(2026, 11, 1, 8, 20, 0)
-    }
-  ];
-
   function loadJSON(key, fallback) {
     try {
       const raw = window.localStorage.getItem(key);
@@ -1037,7 +986,10 @@
   function fetchWithTimeout(url, options = {}, timeout = 5000) {
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), timeout);
-    return window.fetch(url, { ...options, signal: controller.signal, cache: 'no-store' })
+    const doFetch = window.WinterWishAPI && typeof window.WinterWishAPI.fetch === 'function'
+      ? window.WinterWishAPI.fetch
+      : window.fetch.bind(window);
+    return doFetch(url, { ...options, signal: controller.signal, cache: 'no-store' })
       .finally(() => window.clearTimeout(timer));
   }
   const WISH_API_BASE = String(
@@ -1233,6 +1185,8 @@
       this.storageOk = true;
       this.pendingLikes = new Set();
       this.busy = false;
+      this.refreshing = false;
+      this.pollTimer = null;
     }
 
     async init() {
@@ -1241,28 +1195,17 @@
       if (Array.isArray(likedRaw)) {
         likedRaw.forEach((id) => this.liked.add(String(id)));
       }
-
+      this.mode = 'loading';
       const apiLoaded = await this.loadFromApi();
-      if (!apiLoaded) {
-        const local = loadJSON(STORAGE_KEYS.local, null);
-        const cache = loadJSON(STORAGE_KEYS.cache, null);
-        let list = null;
-        if (Array.isArray(local) && local.length) list = local;
-        else if (Array.isArray(cache) && cache.length) list = cache;
-        if (list) {
-          this.wishes = list.map(safeWish).filter(Boolean);
-        }
-        if (!this.wishes.length) {
-          this.wishes = SEED_WISHES.map((wish) => ({ ...wish }));
-          this.storageOk = saveJSON(STORAGE_KEYS.local, this.wishes);
-        }
-        this.mode = 'local';
-      }
-
+      if (!apiLoaded) this.wishes = [];
       this.bind();
       this.syncSortButtons();
       this.render();
       this.updateMode();
+      if (apiLoaded) this.startRefreshLoop();
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && this.mode === 'api') this.refreshFromApi();
+      });
     }
 
     bind() {
@@ -1273,6 +1216,11 @@
       });
       this.nameInput.addEventListener('input', () => this.clearError());
       this.grid.addEventListener('click', (event) => {
+        if (event.target.closest('[data-wish-retry]')) {
+          event.preventDefault();
+          this.retryFromApi();
+          return;
+        }
         const likeButton = event.target.closest('.wish-like');
         if (likeButton && this.grid.contains(likeButton)) {
           event.preventDefault();
@@ -1392,36 +1340,86 @@
     }
 
     async loadFromApi() {
-      if (!/^https?:$/.test(window.location.protocol)) return false;
+      if (!/^https?:$/.test(window.location.protocol)) {
+        this.mode = 'offline';
+        this.wishes = [];
+        return false;
+      }
       try {
         const response = await fetchWithTimeout(wishApiUrl('api/wishes'), {
           headers: { Accept: 'application/json' }
-        }, 4000);
-        if (!response.ok) return false;
-        const contentType = response.headers.get('content-type') || '';
-        if (!contentType.includes('application/json')) return false;
-        const data = await response.json();
-        if (!Array.isArray(data)) return false;
+        }, 8000);
+        if (!response.ok) {
+          this.mode = 'offline';
+          return false;
+        }
+        let data = null;
+        try { data = await response.json(); } catch (err) { data = null; }
+        if (!Array.isArray(data)) {
+          this.mode = 'offline';
+          return false;
+        }
         this.mode = 'api';
         this.wishes = data.map(safeWish).filter(Boolean);
-        saveJSON(STORAGE_KEYS.cache, this.wishes);
         return true;
       } catch (err) {
+        this.mode = 'offline';
         return false;
+      }
+    }
+
+    async retryFromApi() {
+      if (this.mode === 'loading') return;
+      this.mode = 'loading';
+      this.wishes = [];
+      this.updateMode();
+      this.render();
+      const ok = await this.loadFromApi();
+      this.render();
+      this.updateMode();
+      if (ok) this.startRefreshLoop();
+    }
+
+    startRefreshLoop() {
+      if (this.pollTimer) return;
+      this.pollTimer = window.setInterval(() => {
+        if (document.visibilityState === 'visible' && this.mode === 'api' && !this.busy) {
+          this.refreshFromApi();
+        }
+      }, 30000);
+    }
+
+    async refreshFromApi() {
+      if (this.mode !== 'api' || this.refreshing) return;
+      this.refreshing = true;
+      try {
+        const response = await fetchWithTimeout(wishApiUrl('api/wishes'), {
+          headers: { Accept: 'application/json' }
+        }, 8000);
+        if (!response.ok) return;
+        const data = await response.json();
+        if (!Array.isArray(data)) return;
+        this.wishes = data.map(safeWish).filter(Boolean);
+        this.render();
+      } catch (err) {
+        /* 保留当前列表，下次再试 */
+      } finally {
+        this.refreshing = false;
       }
     }
 
     updateMode() {
       const live = this.mode === 'api';
+      const loading = this.mode === 'loading';
       if (this.modeEl) this.modeEl.classList.toggle('is-live', live);
-      if (this.modeTextEl) this.modeTextEl.textContent = live ? '共享许愿墙' : '本机模式';
+      if (this.modeTextEl) this.modeTextEl.textContent = loading ? '连接许愿墙…' : (live ? '共享许愿墙' : '连接失败');
       if (this.noteEl) {
         if (live) {
           this.noteEl.textContent = '祝福会显示在许愿墙，最多 120 字。';
-        } else if (this.storageOk) {
-          this.noteEl.textContent = '本机模式：祝福只保存在当前浏览器，最多 120 字。';
+        } else if (loading) {
+          this.noteEl.textContent = '正在连接共享许愿墙…';
         } else {
-          this.noteEl.textContent = '当前浏览器不允许本地存储：祝福仅在本次打开期间保留，最多 120 字。';
+          this.noteEl.textContent = '共享许愿墙暂时连不上，请刷新或稍后再试。';
         }
       }
     }
@@ -1438,9 +1436,22 @@
       const visible = sorted.slice(0, Math.max(this.pageSize, this.visibleCount));
       this.grid.replaceChildren();
       if (!this.wishes.length) {
-        const empty = document.createElement('p');
+        const empty = document.createElement('div');
         empty.className = 'wish-empty';
-        empty.textContent = '还没有祝福，来写第一条吧。';
+        if (this.mode === 'loading') {
+          empty.textContent = '正在加载祝福…';
+        } else if (this.mode === 'offline') {
+          empty.textContent = '共享许愿墙暂时连不上。';
+          const retry = document.createElement('button');
+          retry.type = 'button';
+          retry.className = 'wish-retry';
+          retry.dataset.wishRetry = '1';
+          retry.textContent = '重新加载';
+          empty.appendChild(document.createElement('br'));
+          empty.appendChild(retry);
+        } else {
+          empty.textContent = '还没有人写，来写第一条吧。';
+        }
         this.grid.appendChild(empty);
       } else {
         const fragment = document.createDocumentFragment();
@@ -1448,9 +1459,9 @@
         this.grid.appendChild(fragment);
       }
       if (this.totalEl) {
-        this.totalEl.textContent = this.wishes.length
-          ? `共 ${this.wishes.length} 条祝福`
-          : '暂无祝福';
+        if (this.mode === 'loading') this.totalEl.textContent = '正在加载…';
+        else if (this.mode === 'offline') this.totalEl.textContent = '连接失败';
+        else this.totalEl.textContent = this.wishes.length ? `共 ${this.wishes.length} 条祝福` : '暂无祝福';
       }
       if (this.moreBtn) {
         const remaining = Math.max(0, sorted.length - visible.length);
@@ -1586,41 +1597,35 @@
       const honeypot = this.form.querySelector('input[name="website"]');
       const payload = { name, message, icon, website: honeypot ? honeypot.value : '' };
 
+      if (this.mode !== 'api') {
+        this.showError('共享许愿墙还没连上，请稍后再试。', this.messageInput);
+        return;
+      }
       this.setBusy(true);
       try {
-        let newWish = null;
-        if (this.mode === 'api') {
-          let response = null;
-          try {
-            response = await fetchWithTimeout(wishApiUrl('api/wishes'), {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-              body: JSON.stringify(payload)
-            }, 6000);
-          } catch (networkError) {
-            this.switchToLocal();
-            newWish = this.addLocalWish(name, message, icon);
-          }
-          if (response) {
-            let data = null;
-            try { data = await response.json(); } catch (parseError) { data = null; }
-            if (!response.ok) {
-              this.showError((data && data.error) || '发布失败，请稍后再试。', this.messageInput);
-              return;
-            }
-            newWish = safeWish(data);
-            if (!newWish) {
-              this.showError('服务器返回了无法识别的内容，请稍后再试。', this.messageInput);
-              return;
-            }
-            this.wishes.unshift(newWish);
-            saveJSON(STORAGE_KEYS.cache, this.wishes);
-          }
-        } else {
-          newWish = this.addLocalWish(name, message, icon);
+        let response = null;
+        try {
+          response = await fetchWithTimeout(wishApiUrl('api/wishes'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify(payload)
+          }, 8000);
+        } catch (networkError) {
+          this.showError('网络好像断了，请稍后再试。', this.messageInput);
+          return;
         }
-
-        if (!newWish) return;
+        let data = null;
+        try { data = await response.json(); } catch (parseError) { data = null; }
+        if ((data && data.error) || !response.ok) {
+          this.showError((data && data.error) || '发布失败，请稍后再试。', this.messageInput);
+          return;
+        }
+        const newWish = safeWish(data);
+        if (!newWish) {
+          this.showError('服务器返回了无法识别的内容，请稍后再试。', this.messageInput);
+          return;
+        }
+        this.wishes.unshift(newWish);
         this.sortMode = 'new';
         this.syncSortButtons();
         this.visibleCount = Math.max(this.pageSize, this.visibleCount + 1);
@@ -1650,11 +1655,7 @@
           const rect = this.submitBtn.getBoundingClientRect();
           snow.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 30);
         }
-        showToast(
-          this.mode === 'api'
-            ? '祝福已发布。'
-            : (this.storageOk ? '祝福已保存。' : '祝福已发布（本次打开期间有效）。')
-        );
+        showToast('祝福已发布。');
       } catch (err) {
         console.warn('[WishWall]', err);
         this.showError('发布失败，请稍后再试。', this.messageInput);
@@ -1669,6 +1670,10 @@
       const id = card.dataset.id;
       const wish = this.wishes.find((item) => item.id === id);
       if (!wish || this.pendingLikes.has(id)) return;
+      if (this.mode !== 'api') {
+        showToast('共享许愿墙还没连上。', 'error');
+        return;
+      }
 
       const wasLiked = this.liked.has(id);
       const delta = wasLiked ? -1 : 1;
@@ -1682,23 +1687,18 @@
       this.refreshLike(id);
 
       try {
-        if (this.mode === 'api') {
-          const response = await fetchWithTimeout(wishApiUrl(`api/wishes/${encodeURIComponent(id)}/like`), {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-            body: JSON.stringify({ delta })
-          }, 5000);
-          let data = null;
-          try { data = await response.json(); } catch (parseError) { data = null; }
-          if (!response.ok) throw new Error((data && data.error) || 'Like request failed');
-          const fresh = safeWish(data);
-          if (!fresh) throw new Error('Invalid like response');
-          wish.likes = fresh.likes;
-          this.refreshLike(id);
-          saveJSON(STORAGE_KEYS.cache, this.wishes);
-        } else {
-          this.saveLocal();
-        }
+        const response = await fetchWithTimeout(wishApiUrl('api/wishes'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ action: 'like', id, delta })
+        }, 8000);
+        let data = null;
+        try { data = await response.json(); } catch (parseError) { data = null; }
+        if (!response.ok || (data && data.error)) throw new Error((data && data.error) || 'Like request failed');
+        const fresh = safeWish(data);
+        if (!fresh) throw new Error('Invalid like response');
+        wish.likes = fresh.likes;
+        this.refreshLike(id);
       } catch (err) {
         wish.likes = originalLikes;
         if (wasLiked) this.liked.add(id);

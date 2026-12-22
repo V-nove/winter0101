@@ -161,7 +161,10 @@
   async function fetchFallback() {
     if (state.hasData) return;
     try {
-      const response = await fetch(wishApiUrl('api/wishes'), { headers: { Accept: 'application/json' } });
+      const doFetch = window.WinterWishAPI && typeof window.WinterWishAPI.fetch === 'function'
+        ? window.WinterWishAPI.fetch
+        : window.fetch.bind(window);
+      const response = await doFetch(wishApiUrl('api/wishes'), { headers: { Accept: 'application/json' } });
       if (!response.ok) return;
       const data = await response.json();
       if (Array.isArray(data)) setWishList(data);
