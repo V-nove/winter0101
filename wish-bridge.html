@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WISH WALL BRIDGE</title>
+  <style>html,body{margin:0;background:transparent;display:none}</style>
+</head>
+<body>
+<script>
+(() => {
+  'use strict';
+  const API = 'https://mid-monkey-d0ghm6an98f9767bf-1564774246.ap-shanghai.app.tcloudbase.com/api/wishes';
+  const isAllowed = (origin) => origin === 'https://v-nove.github.io' ||
+    /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(origin || '');
+
+  window.addEventListener('message', async (event) => {
+    if (!isAllowed(event.origin)) return;
+    const incoming = event.data || {};
+    if (incoming.source !== 'winter-wish-page') return;
+    const id = String(incoming.id || '');
+    if (!id) return;
+    const method = incoming.method === 'POST' ? 'POST' : 'GET';
+    try {
+      const response = await fetch(API, {
+        method,
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: method === 'POST' ? String(incoming.body || '{}') : undefined,
+        cache: 'no-store'
+      });
+      const text = await response.text();
+      event.source.postMessage({
+        source: 'winter-wish-bridge',
+        id,
+        ok: response.ok,
+        status: response.status,
+        contentType: response.headers.get('content-type') || 'application/json; charset=utf-8',
+        text
+      }, event.origin);
+    } catch (error) {
+      event.source.postMessage({
+        source: 'winter-wish-bridge',
+        id,
+        ok: false,
+        status: 0,
+        error: String(error && error.message || error)
+      }, event.origin);
+    }
+  });
+
+  if (window.parent !== window) {
+    window.parent.postMessage({ source: 'winter-wish-bridge', type: 'ready' }, '*');
+  }
+})();
+</script>
+</body>
+</html>
