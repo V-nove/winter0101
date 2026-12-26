@@ -5081,3 +5081,7 @@ main, .site-footer { position: relative; z-index: 3; }
 .letter__snowLink:hover { color: #0a1b33; border-color: #0a1b33; }
 @media (max-width: 900px) { .night-hub__panel { grid-template-columns: 1fr; } }
 @media (max-width: 600px) { .night-hub__head { flex-direction: column; align-items: flex-start; gap: 1rem; } .night-hub__links { grid-template-columns: 1fr; } .night-hub__teaser { height: 160px; } .nightLink--wide { grid-column: auto; } }
+
+.support__lightsLink { margin: 1.3rem 0 0; }
+.support__lightsLink a { display: inline-flex; align-items: center; gap: .4rem; padding-bottom: .15rem; border-bottom: 1px solid rgba(169, 213, 255, .35); color: var(--ice-strong); font-family: var(--serif); font-size: .92rem; text-decoration: none; }
+.support__lightsLink a:hover { color: var(--white); border-color: var(--white); }
