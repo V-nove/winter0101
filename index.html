@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;1,6..96,400;1,6..96,500&family=Caveat:wght@500;600&family=Manrope:wght@300;400;500;600&family=Noto+Sans+KR:wght@300;400;500&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261226a">
+  <link rel="stylesheet" href="styles.css?v=20261226b">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -127,6 +127,7 @@
 
       <nav class="nav" id="siteNav" aria-label="主导航">
         <a href="#home" class="is-active">首页</a>
+        <a href="#night">主夜</a>
         <a href="https://mid-monkey-d0ghm6an98f9767bf-1564774246.tcloudbaseapp.com/winter-intro/" data-back-intro>回安利站</a>
         <a href="#about">关于她</a>
         <a href="#gallery">瞬间</a>
@@ -256,6 +257,34 @@
         </div>
       </div>
     </div>
+
+    <!-- 0101 NIGHT HUB -->
+    <section class="night-hub" id="night" aria-labelledby="nightHubTitle">
+      <div class="container">
+        <div class="night-hub__head reveal">
+          <div>
+            <p class="section-label">00 — 0101 Night</p>
+            <h2 class="night-hub__title" id="nightHubTitle">今晚的<em>雪国</em>。</h2>
+          </div>
+          <p class="night-hub__lead">写一句给 WINTER，挂在冬夜树上；走过守夜灯，也可以让九种机器声线和一支合唱团读给你听。</p>
+        </div>
+        <div class="night-hub__panel reveal" style="--reveal-delay:.1s">
+          <div class="night-hub__now">
+            <p class="night-hub__label">A LETTER IN THE SNOW</p>
+            <iframe class="night-hub__teaser" src="https://mid-monkey-d0ghm6an98f9767bf-1564774246.tcloudbaseapp.com/winter-intro/letter/teaser.html?theme=dark&v=3" title="今晚的一封雪信" loading="lazy" scrolling="no"></iframe>
+            <p class="night-hub__meta">WINTER 不会看到；这是雪国自己的仪式。</p>
+          </div>
+          <nav class="night-hub__links" aria-label="0101 主夜入口">
+            <a class="nightLink nightLink--primary" href="https://mid-monkey-d0ghm6an98f9767bf-1564774246.tcloudbaseapp.com/winter-intro/letter/"><span>01</span><strong>写雪信</strong><small>给 WINTER 留一句</small></a>
+            <a class="nightLink" href="https://mid-monkey-d0ghm6an98f9767bf-1564774246.tcloudbaseapp.com/winter-intro/tree/"><span>02</span><strong>冬夜树</strong><small>雪信与照片挂满树</small></a>
+            <a class="nightLink" href="https://mid-monkey-d0ghm6an98f9767bf-1564774246.tcloudbaseapp.com/winter-intro/letter/archive.html"><span>03</span><strong>夜信册</strong><small>已经合上的信</small></a>
+            <a class="nightLink" href="https://mid-monkey-d0ghm6an98f9767bf-1564774246.tcloudbaseapp.com/winter-intro/engine/"><span>04</span><strong>守夜灯</strong><small>前人的灯还亮着</small></a>
+            <a class="nightLink" href="https://mid-monkey-d0ghm6an98f9767bf-1564774246.tcloudbaseapp.com/winter-intro/choir/"><span>05</span><strong>合唱</strong><small>九个声线一起读</small></a>
+            <a class="nightLink nightLink--wide" href="#letter"><span>06</span><strong>给 WINTER 的信</strong><small>生日站里的那封长信</small></a>
+          </nav>
+        </div>
+      </div>
+    </section>
 
     <!-- ABOUT -->
     <section class="section about" id="about">
@@ -662,7 +691,7 @@
           <p class="section-label">04 — A Letter</p>
           <h2 class="section-title">写给 WINTER 的<br>一封信。</h2>
           <p class="letter__lead">一封短信，放在这里。</p>
-          <iframe class="letter__nightLetter" src="https://mid-monkey-d0ghm6an98f9767bf-1564774246.tcloudbaseapp.com/winter-intro/letter/teaser.html?theme=light" title="今晚的一封雪信" loading="lazy" scrolling="no"></iframe>
+          <a class="letter__snowLink" href="https://mid-monkey-d0ghm6an98f9767bf-1564774246.tcloudbaseapp.com/winter-intro/letter/">去雪信机芯，留下一句会被读出来的话 →</a>
           <div class="letter__route" aria-hidden="true">
             <div class="letter__stamp"><span>TO</span><strong>WINTER</strong></div>
             <div class="letter__postmark"><span>0101</span><small>SEOUL</small></div>
